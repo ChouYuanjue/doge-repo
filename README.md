@@ -1,63 +1,35 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/doge-mark-dark.svg">
-    <img src="assets/doge-mark.svg" width="66" height="66" alt="Doge">
-  </picture>
-</p>
+# Doge-SAGE
 
-<h1 align="center">Doge-SAGE</h1>
+**A slow tool call should not hold up the whole group.**
 
-<p align="center"><strong>Stateful Agent Governance and Execution for Scientific Communities</strong></p>
+Doge-SAGE is a self-hosted, open-source agent for QQ groups. It runs scientific tools, looks up sources, and takes part in group activities without turning everyone’s requests into a single queue. On AstrBot 4.27, messages that wake Doge start independent runs in the same conversation; the runtime serializes the history write, not the whole model-and-tool loop.
 
-<p align="center">
-  <a href="#quick-start">Deploy</a> · <a href="doge-v5/HELP.md">Commands</a> · <a href="docs/research.md">Research</a> · <a href="README.zh-CN.md">简体中文</a>
-</p>
+[Quick start](#quick-start) · [Commands](doge-v5/HELP.md) · [Source](doge-v5/plugins/doge_shared/parallel_agent.py) · [Research notes](docs/research.md) · [简体中文](README.zh-CN.md)
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-575d56?style=flat-square" alt="GPL-3.0"></a>
-  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/Python-3.12-575d56?style=flat-square" alt="Python 3.12"></a>
-  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/AstrBot-4.27.x-575d56?style=flat-square" alt="AstrBot 4.27.x"></a>
-</p>
+## What changes in a group
 
-Most agent workflows begin in a dedicated session: someone has already chosen the task and its context. A group does not grant the agent that luxury. Several people share a single conversation, pursue different threads of work, and refer to things they or the agent made earlier. **What should an agent do when the conversation is shared, but the work is not a single thread?**
+Someone starts a time-consuming visualization. While it is running, another person asks a short question. The short run can finish first. When the first run eventually completes, Doge reads the latest history and merges the new material rather than replacing the other person’s completed turn with an older snapshot.
 
-Doge is an open-source agent system that runs in QQ groups, with tools for computation, scientific discovery, language, and play. The operating principle is simple: **one capability layer, two ways to use it.** Invoke a tool directly to get its output, or let the agent choose and combine tools in natural language. Either way, the work runs through the same underlying implementations.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/shared-runs-dark.svg">
+  <img src="assets/shared-runs.svg" width="760" alt="A starts first; B starts later and finishes first; A writes back to history that already contains B.">
+</picture>
 
-<p align="center"><a href="assets/doge-sage-overview.svg"><img src="assets/doge-sage-overview.svg" width="900" alt="Doge-SAGE architecture: concurrent group requests, event-local execution, and a shared scientific workbench"></a></p>
-<p align="center"><sub>Doge-SAGE system overview · <a href="assets/doge-sage-overview.svg">Vector figure</a> · <a href="https://www.runnelzhang.com/posters/doge-sage">Original research poster</a></sub></p>
+The figure shows an example execution order, not a latency measurement. Separate runs can start from the same saved history: an active run need not see another run’s unfinished work. The lock covers merges of conversation history in the runtime process; it does not serialize all tool effects.
 
-## What people do with Doge
+## A workbench, not just a chat interface
 
-| Use it to | Start here |
+A group can run a calculation, look up a reference, and start a game without switching bots or asking the model to invent an answer. These are representative things Doge can do today:
+
+| Try | What the group gets |
 | --- | --- |
-| **Compute and see.** Solve a symbolic equation, explore an Ising model, or draw a Fourier reconstruction from an image. | [Math and scientific playground](doge-v5/PLAYGROUND.md) · [Commands](doge-v5/HELP.md) |
-| **Ask questions backed by sources.** Look up papers, inspect a protein record, or render a diagram for the group. | [Academic tools](doge-v5/ACADEMIC.md) · [Typesetting](doge-v5/TYPESET.md) |
-| **Play and explore together.** Continue the group's cellular automaton, look up a Tangut word, or start a game. | [Commands and examples](doge-v5/HELP.md) |
+| `/math solve x^2-5*x+6=0 --var x` | A direct symbolic calculation; an input and result that can be checked independently of a model’s explanation. |
+| `/lab ising 2.269 240` | A parameterized scientific visualization. Change the temperature and compare the resulting patterns. |
+| `/paper search <query>` | Literature results from the configured retrieval tools, with the records needed to follow up. |
+| `/lang tangut lookup <query>` | Dictionary-grounded lexical results. The language tools distinguish lookup from translation and rendering. |
+| `/lab life continue` | Another step in the group’s current cellular-automaton run, using the saved board instead of starting over. |
 
-Try these in a group with Doge installed:
-
-```text
-/math solve x^2-5*x+6=0 --var x
-/lab ising 2.269 240
-/lang tangut lookup 中國
-```
-
-## How it works
-
-- **One capability layer, two interfaces.** Domain tools and the registry-backed bridge reuse the command implementations. A group-level module switch applies to both commands and agent tools.
-- **Tool output is not model output.** Doge delegates computation, retrieval, and rendering to concrete implementations. It surfaces tool failures rather than substituting invented data.
-- **State with different lifetimes.** The optional [group-context patch](doge-v5/patches/astrbot_plugin_group_chat_plus/manifest.json) separates stable prompt material from turn-local state and uses different context windows for deciding whether to reply and composing the reply. The prompt stays bounded without deleting conversation history.
-- **Presentation is a separate decision.** The agent can inspect several results and choose which captured images to show, while a direct command returns the underlying output.
-
-[Capability-layer detail](assets/capability-system.svg) · [Architecture](doge-v5/PLUGIN_ARCHITECTURE.md) · [Result policy](doge-v5/TRUTHFULNESS.md) · [Research questions and evaluation design](docs/research.md)
-
-## Research: the state of shared work
-
-Three people are revising two outputs in the same conversation. A fourth says: “Keep the shape from the first one, but use the settings from the version we just changed.” The tool is easy to invoke. The hard part is working out which object to change and where each input came from.
-
-Doge uses ordinary group interactions as a setting for studying that problem. We want to understand what a shared agent should remember about **objects, versions, and participants** so that a person can join, revise, or resume an ongoing activity in conversation. The same question arises when people reconstruct a scientific plot or build on a joke.
-
-[Read the research agenda and evaluation design](docs/research.md) · [Inspect the current implementation](doge-v5/PLUGIN_ARCHITECTURE.md)
+Use a command when you know the operation and want its direct output. Use natural language when you want the agent to pick tools or combine multiple results. The two paths reach the same domain implementations, so a computation available to the agent is not a separate, hidden implementation.
 
 ## Quick start
 
@@ -81,6 +53,20 @@ python3.12 doge-v5/tools/install_runtime_profile.py --runtime "$ASTRBOT_ROOT"
 ```
 
 Reload AstrBot and send **`/help`** in the connected QQ group. A Doge help card (or its text fallback) is the first check. For provider setup, plugin dependencies, and platform details, see the [v5 deployment guide](doge-v5/README.md).
+
+## Architecture
+
+**Event-local execution; shared history.** [Doge Core](doge-v5/plugins/doge_core/main.py) installs the [parallel runtime adaptation](doge-v5/plugins/doge_shared/parallel_agent.py) for AstrBot 4.27. A stop callback belongs to the event that started the run. At save time, the adapter reuses AstrBot’s proposed update, then takes a per-conversation lock, reloads the newest history, and merges the run’s additions. The merge path handles both an appended suffix and an upstream history rewrite.
+
+**One capability contract.** The [registry](doge-v5/plugins/doge_shared/resources/capability_registry.json) records canonical commands, aliases, input structure, and availability. It drives the generated help, normalized usage statistics, and the agent’s command bridge. Disabling a capability for a group governs both direct and agent-mediated calls.
+
+**Bounded context and intentional output.** The optional [group-context adaptation](doge-v5/patches/astrbot_plugin_group_chat_plus/manifest.json) keeps stable prompt material separate from turn-local context, and uses different windows for reply decisions and reply generation. The [tool bridge](doge-v5/PLUGIN_ARCHITECTURE.md) can hold rendered images as event-local assets until the agent chooses what to send.
+
+## Research direction
+
+An independent run can still pick the wrong object: “use the first plot’s geometry and the latest wavelength” may refer to two different turns and two different outputs. The current runtime makes this a useful design problem rather than assuming that the last message defines the task. Our [research notes](docs/research.md) separate task reference from scheduling and spell out a comparison between chat history, flat result references, and structured provenance. The same problem appears in collaborative science and in everyday creative play.
+
+[Runtime architecture](doge-v5/ARCHITECTURE.md) · [Result contracts](doge-v5/TRUTHFULNESS.md) · [Research poster](https://www.runnelzhang.com/posters/doge-sage) · [Archived vector redraw](assets/doge-sage-overview.svg)
 
 ## Explore the repository
 
