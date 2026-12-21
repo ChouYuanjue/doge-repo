@@ -5,9 +5,9 @@
   </picture>
 </p>
 
-<h1 align="center">Doge</h1>
+<h1 align="center">Doge-SAGE</h1>
 
-<p align="center"><strong>Tool-using agents beyond the single-user session</strong></p>
+<p align="center"><strong>Stateful Agent Governance and Execution for Scientific Communities</strong></p>
 
 <p align="center">
   <a href="#quick-start">Deploy</a> · <a href="doge-v5/HELP.md">Commands</a> · <a href="docs/research.md">Research</a> · <a href="README.zh-CN.md">简体中文</a>
@@ -23,7 +23,8 @@ Most agent workflows begin in a dedicated session: someone has already chosen th
 
 Doge is an open-source agent system that runs in QQ groups, with tools for computation, scientific discovery, language, and play. The operating principle is simple: **one capability layer, two ways to use it.** Invoke a tool directly to get its output, or let the agent choose and combine tools in natural language. Either way, the work runs through the same underlying implementations.
 
-<p align="center"><img src="assets/capability-system.svg" width="760" alt="Direct commands and natural-language requests converge on a shared tool layer"></p>
+<p align="center"><a href="assets/doge-sage-overview.svg"><img src="assets/doge-sage-overview.svg" width="900" alt="Doge-SAGE architecture: concurrent group requests, event-local execution, and a shared scientific workbench"></a></p>
+<p align="center"><sub>Doge-SAGE system overview · <a href="assets/doge-sage-overview.svg">Vector figure</a> · <a href="https://www.runnelzhang.com/posters/doge-sage">Original research poster</a></sub></p>
 
 ## What people do with Doge
 
@@ -45,9 +46,10 @@ Try these in a group with Doge installed:
 
 - **One capability layer, two interfaces.** Domain tools and the registry-backed bridge reuse the command implementations. A group-level module switch applies to both commands and agent tools.
 - **Tool output is not model output.** Doge delegates computation, retrieval, and rendering to concrete implementations. It surfaces tool failures rather than substituting invented data.
+- **State with different lifetimes.** The optional [group-context patch](doge-v5/patches/astrbot_plugin_group_chat_plus/manifest.json) separates stable prompt material from turn-local state and uses different context windows for deciding whether to reply and composing the reply. The prompt stays bounded without deleting conversation history.
 - **Presentation is a separate decision.** The agent can inspect several results and choose which captured images to show, while a direct command returns the underlying output.
 
-[Architecture](doge-v5/PLUGIN_ARCHITECTURE.md) · [Result policy](doge-v5/TRUTHFULNESS.md) · [Research questions and evaluation design](docs/research.md)
+[Capability-layer detail](assets/capability-system.svg) · [Architecture](doge-v5/PLUGIN_ARCHITECTURE.md) · [Result policy](doge-v5/TRUTHFULNESS.md) · [Research questions and evaluation design](docs/research.md)
 
 ## Research: the state of shared work
 

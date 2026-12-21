@@ -5,9 +5,9 @@
   </picture>
 </p>
 
-<h1 align="center">豆子 Doge</h1>
+<h1 align="center">豆子 · Doge-SAGE</h1>
 
-<p align="center"><strong>从独立会话走向多人共享的工作空间</strong></p>
+<p align="center"><strong>面向科研社群的有状态智能体</strong></p>
 
 <p align="center">
   <a href="#快速上手">部署</a> · <a href="doge-v5/HELP.md">指令</a> · <a href="docs/research.md">研究</a> · <a href="README.md">English</a>
@@ -23,7 +23,8 @@
 
 豆子是在 QQ 群里运行的开源智能体系统，支持计算、科学探索、语言和娱乐。它用**一套能力层，提供两种入口**：可以直接调用工具拿原始结果，也可以用自然语言让智能体选择和组合工具。两条路径执行的是同一套实现。
 
-<p align="center"><img src="assets/capability-system.zh-CN.svg" width="760" alt="直接指令和自然语言在同一套工具层汇合"></p>
+<p align="center"><a href="assets/doge-sage-overview.svg"><img src="assets/doge-sage-overview.svg" width="900" alt="Doge-SAGE 架构总览：多人输入、事件级执行与共享工作台"></a></p>
+<p align="center"><sub>Doge-SAGE 架构总览 · <a href="assets/doge-sage-overview.svg">矢量图</a> · <a href="https://www.runnelzhang.com/posters/doge-sage">原始研究海报</a></sub></p>
 
 ## 可以用豆子做什么
 
@@ -45,9 +46,10 @@
 
 - **一套能力，两种入口。** 领域工具和注册表桥接复用直接指令的实现。群级模块开关同时作用于指令和智能体工具。
 - **工具结果与模型表述分开。** 计算、检索和渲染交给实际实现；工具失败会明确返回，不用编造的数据填空。
+- **区分不同生命周期的状态。** 可选的[群聊上下文补丁](doge-v5/patches/astrbot_plugin_group_chat_plus/manifest.json)将稳定提示和本轮状态分开，分别为「要不要答」和「怎么答」构造上下文。上下文有界，不靠删历史来省输入。
 - **生成和展示分开。** 智能体可以先检查多个结果，再挑有用的图发到群里；用户想看原始结果时也可以直接调用指令。
 
-[插件架构](doge-v5/PLUGIN_ARCHITECTURE.md) · [结果规范](doge-v5/TRUTHFULNESS.md) · [研究问题与评估设计](docs/research.md)
+[能力层细图](assets/capability-system.zh-CN.svg) · [插件架构](doge-v5/PLUGIN_ARCHITECTURE.md) · [结果规范](doge-v5/TRUTHFULNESS.md) · [研究问题与评估设计](docs/research.md)
 
 ## 研究：智能体怎样追踪多人共做的事
 
