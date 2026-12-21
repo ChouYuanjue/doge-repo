@@ -19,3 +19,7 @@ Keep the model, tools, and context budget fixed. Compare raw or retrieved messag
 Score the selected object, the inherited and changed parameters, the replayed result, and unnecessary clarification separately. This isolates what each form of stored state contributes.
 
 [Source and runtime architecture](../doge-v5/ARCHITECTURE.md) · [English README](../README.md) · [中文 README](../README.zh-CN.md)
+
+## Research context
+
+[Grounding in Communication](https://web.stanford.edu/~clark/1990s/Clark,%20H.H.%20_%20Brennan,%20S.E.%20_Grounding%20in%20communication_%201991.pdf) treats shared understanding as something participants establish together. [PITCH](https://arxiv.org/abs/2610.25896) studies when a system should contribute in a multi-party conversation. Doge asks a complementary question: after a request is made, what shared state lets the agent carry it out on the right object and with the right inherited inputs?

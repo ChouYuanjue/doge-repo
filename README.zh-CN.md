@@ -1,27 +1,29 @@
-<p align="center"><img src="assets/doge-mark.svg" width="96" height="96" alt="豆子 Logo"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/doge-mark-dark.svg">
+    <img src="assets/doge-mark.svg" width="66" height="66" alt="Doge">
+  </picture>
+</p>
 
 <h1 align="center">豆子 Doge</h1>
 
-<p align="center"><strong>把群聊变成工具型智能体的运行环境。</strong></p>
+<p align="center"><strong>从独立会话走向多人共享的工作空间</strong></p>
 
 <p align="center">
-  <a href="#快速上手">快速上手</a> ·
-  <a href="doge-v5/HELP.md">指令参考</a> ·
-  <a href="docs/research.md">研究</a> ·
-  <a href="README.md">English</a>
+  <a href="#快速上手">部署</a> · <a href="doge-v5/HELP.md">指令</a> · <a href="docs/research.md">研究</a> · <a href="README.md">English</a>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-29453c?style=flat-square" alt="GPL-3.0"></a>
-  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/Python-3.12-29453c?style=flat-square" alt="Python 3.12"></a>
-  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/AstrBot-4.27.x-29453c?style=flat-square" alt="AstrBot 4.27.x"></a>
-  <a href="doge-v5/ARCHITECTURE.md"><img src="https://img.shields.io/badge/QQ-Official%20%7C%20OneBot-29453c?style=flat-square" alt="QQ 官方与 OneBot"></a>
-  <a href="https://github.com/ChouYuanjue/doge-repo/stargazers"><img src="https://img.shields.io/github/stars/ChouYuanjue/doge-repo?style=flat-square&color=29453c" alt="GitHub 星标"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-575d56?style=flat-square" alt="GPL-3.0"></a>
+  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/Python-3.12-575d56?style=flat-square" alt="Python 3.12"></a>
+  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/AstrBot-4.27.x-575d56?style=flat-square" alt="AstrBot 4.27.x"></a>
 </p>
 
-**当几个人共用一个智能体，谁来告诉它现在该接着做哪件事？** 在独立会话里，通常是人先选好工作区和任务，智能体再动手。一个群里却可以一边查资料、一边跑实验，还有人正聊着别的事。对话是入口，工作发生在工具里。
+在独立会话里，通常是人先划定任务，再让智能体动手。群聊没有这项前提：几个人共享一段对话，却在做不同的事，还会随时引用自己、群友或智能体先前的成果。**当对话是共享的、工作却不止一条线，智能体该怎么行动？**
 
-豆子是一个基于这个场景构建的开源 QQ 机器人。直接输斜杠指令，可以拿到工具的原始结果；用自然语言提问，可以由智能体选择和组合工具。两条入口复用同一套实现；帮助、使用统计和智能体的工具清单也来自同一份能力注册表。
+豆子是在 QQ 群里运行的开源智能体系统，支持计算、科学探索、语言和娱乐。它用**一套能力层，提供两种入口**：可以直接调用工具拿原始结果，也可以用自然语言让智能体选择和组合工具。两条路径执行的是同一套实现。
+
+<p align="center"><img src="assets/capability-system.zh-CN.svg" width="760" alt="直接指令和自然语言在同一套工具层汇合"></p>
 
 ## 可以用豆子做什么
 
@@ -41,24 +43,19 @@
 
 ## 架构
 
-```mermaid
-flowchart LR
-    Q["QQ 群聊"] --> C["直接指令"]
-    Q --> A["智能体 · 工具选择与组合"]
-    C --> D["领域插件"]
-    A --> D
-    R["能力注册表"] --> C
-    R --> A
-    R --> H["帮助与使用统计"]
-    D --> P["文本、图表、图示与其他媒体"]
-```
-
 - **一套能力，两种入口。** 领域工具和注册表桥接复用直接指令的实现。群级模块开关同时作用于指令和智能体工具。
 - **工具结果与模型表述分开。** 计算、检索和渲染交给实际实现；工具失败会明确返回，不用编造的数据填空。
 - **生成和展示分开。** 智能体可以先检查多个结果，再挑有用的图发到群里；用户想看原始结果时也可以直接调用指令。
-- **既是实验台，也是研究平台。** 科学可视化、语言查询和群聊游戏跑在同一套架构上。它们共同提供一个研究场景：多人共享一段对话时，智能体怎样把指令接到正确的对象上？
 
 [插件架构](doge-v5/PLUGIN_ARCHITECTURE.md) · [结果规范](doge-v5/TRUTHFULNESS.md) · [研究问题与评估设计](docs/research.md)
+
+## 研究：智能体怎样追踪多人共做的事
+
+三个人在同一个群里修改两份成果。第四个人说：「形状沿用第一张，设置用我们刚才改的那版。」调用工具不难；难的是找对修改对象，并判断每个条件来自哪里。
+
+豆子把这种日常交互当作研究场景。我们想弄清楚：共享智能体需要为**产物、版本和参与者**保存怎样的状态，才能让人用自然语言加入、修改或续接正在进行的活动。复现一张科学图和接着玩一个玩笑，问的是同一个问题。
+
+[研究方向与评估设计](docs/research.md) · [查看现有架构](doge-v5/PLUGIN_ARCHITECTURE.md)
 
 ## 快速上手
 
