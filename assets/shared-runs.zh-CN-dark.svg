@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" role="img" aria-labelledby="t d">
+  <title id="t">同一群聊里的独立执行与顺序写回</title>
+  <desc id="d">A 先启动，B 后启动但先写回；A 写回时保留 B 的结果。</desc>
+  <g fill="none" stroke="#a3acb6" stroke-width="1.25">
+    <path d="M170 21h536m-6-3 6 3-6 3"/>
+    <path d="M170 55h536M170 94h536" stroke-dasharray="2 5" opacity=".48"/>
+    <path d="M437 97v47m154-83v83" stroke-dasharray="3 4"/>
+  </g>
+  <g fill="none" stroke="#8ab7d0" stroke-width="4" stroke-linecap="round">
+    <path d="M177 55h414m-304 39h150"/>
+  </g>
+  <g fill="#8ab7d0">
+    <circle cx="177" cy="55" r="3.5"/><circle cx="591" cy="55" r="3.5"/>
+    <circle cx="287" cy="94" r="3.5"/><circle cx="437" cy="94" r="3.5"/>
+  </g>
+  <g fill="#242c35">
+    <rect x="170" y="136" width="267" height="30" rx="3"/>
+    <rect x="438" y="136" width="152" height="30" rx="3"/>
+    <rect x="592" y="136" width="114" height="30" rx="3"/>
+  </g>
+  <g font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="600" fill="#e5e8ea">
+    <text x="12" y="60">A · 长任务</text>
+    <text x="12" y="99">B · 短任务</text>
+    <text x="12" y="155">共享历史</text>
+  </g>
+  <g font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="13.5" fill="#a3acb6">
+    <text x="12" y="26">时间</text>
+    <text x="178" y="157">H₀</text>
+    <text x="449" y="157">H₀ + B</text>
+    <text x="603" y="157">H₀ + B + A</text>
+  </g>
+</svg>
