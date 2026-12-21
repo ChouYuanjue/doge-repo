@@ -1,27 +1,29 @@
-<p align="center"><img src="assets/doge-mark.svg" width="96" height="96" alt="Doge logo"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/doge-mark-dark.svg">
+    <img src="assets/doge-mark.svg" width="66" height="66" alt="Doge">
+  </picture>
+</p>
 
 <h1 align="center">Doge</h1>
 
-<p align="center"><strong>Group chat as an environment for tool-using agents.</strong></p>
+<p align="center"><strong>Tool-using agents beyond the single-user session</strong></p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="doge-v5/HELP.md">Command reference</a> ·
-  <a href="docs/research.md">Research</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="#quick-start">Deploy</a> · <a href="doge-v5/HELP.md">Commands</a> · <a href="docs/research.md">Research</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-29453c?style=flat-square" alt="GPL-3.0 license"></a>
-  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/Python-3.12-29453c?style=flat-square" alt="Python 3.12"></a>
-  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/AstrBot-4.27.x-29453c?style=flat-square" alt="AstrBot 4.27.x"></a>
-  <a href="doge-v5/ARCHITECTURE.md"><img src="https://img.shields.io/badge/QQ-Official%20%7C%20OneBot-29453c?style=flat-square" alt="QQ Official and OneBot"></a>
-  <a href="https://github.com/ChouYuanjue/doge-repo/stargazers"><img src="https://img.shields.io/github/stars/ChouYuanjue/doge-repo?style=flat-square&color=29453c" alt="GitHub stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-575d56?style=flat-square" alt="GPL-3.0"></a>
+  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/Python-3.12-575d56?style=flat-square" alt="Python 3.12"></a>
+  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/AstrBot-4.27.x-575d56?style=flat-square" alt="AstrBot 4.27.x"></a>
 </p>
 
-**When several people share one agent, who decides what it is working on?** In a dedicated session, a person usually chooses the workspace and task before the agent acts. In an ordinary group chat, questions, experiments, and jokes arrive interleaved. The conversation is the interface, but the work is happening across tools.
+Most agent workflows begin in a dedicated session: someone has already chosen the task and its context. A group does not grant the agent that luxury. Several people share a single conversation, pursue different threads of work, and refer to things they or the agent made earlier. **What should an agent do when the conversation is shared, but the work is not a single thread?**
 
-Doge is an open-source QQ bot built around that setting. A slash command gives you a tool's direct output; a natural-language request lets the agent select and combine tools. The two paths share implementations. A single capability registry also drives help, usage accounting, and the agent's tool inventory.
+Doge is an open-source agent system that runs in QQ groups, with tools for computation, scientific discovery, language, and play. The operating principle is simple: **one capability layer, two ways to use it.** Invoke a tool directly to get its output, or let the agent choose and combine tools in natural language. Either way, the work runs through the same underlying implementations.
+
+<p align="center"><img src="assets/capability-system.svg" width="760" alt="Direct commands and natural-language requests converge on a shared tool layer"></p>
 
 ## What people do with Doge
 
@@ -41,24 +43,19 @@ Try these in a group with Doge installed:
 
 ## How it works
 
-```mermaid
-flowchart LR
-    Q["QQ group chat"] --> C["Direct command"]
-    Q --> A["Agent · tool selection and composition"]
-    C --> D["Domain plugins"]
-    A --> D
-    R["Capability registry"] --> C
-    R --> A
-    R --> H["Help and usage accounting"]
-    D --> P["Text, plots, diagrams and other media"]
-```
-
 - **One capability layer, two interfaces.** Domain tools and the registry-backed bridge reuse the command implementations. A group-level module switch applies to both commands and agent tools.
 - **Tool output is not model output.** Doge delegates computation, retrieval, and rendering to concrete implementations. It surfaces tool failures rather than substituting invented data.
 - **Presentation is a separate decision.** The agent can inspect several results and choose which captured images to show, while a direct command returns the underlying output.
-- **A playground and a research platform.** A scientific visual, a linguistic query, and a game run through the same architecture. Real interactions motivate our research on how an agent binds a request to the right object when several people share one conversation.
 
 [Architecture](doge-v5/PLUGIN_ARCHITECTURE.md) · [Result policy](doge-v5/TRUTHFULNESS.md) · [Research questions and evaluation design](docs/research.md)
+
+## Research: the state of shared work
+
+Three people are revising two outputs in the same conversation. A fourth says: “Keep the shape from the first one, but use the settings from the version we just changed.” The tool is easy to invoke. The hard part is working out which object to change and where each input came from.
+
+Doge uses ordinary group interactions as a setting for studying that problem. We want to understand what a shared agent should remember about **objects, versions, and participants** so that a person can join, revise, or resume an ongoing activity in conversation. The same question arises when people reconstruct a scientific plot or build on a joke.
+
+[Read the research agenda and evaluation design](docs/research.md) · [Inspect the current implementation](doge-v5/PLUGIN_ARCHITECTURE.md)
 
 ## Quick start
 

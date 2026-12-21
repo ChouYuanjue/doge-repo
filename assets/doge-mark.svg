@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
   <title id="title">Doge</title>
-  <desc id="desc">An angular dog rendered as a conversation node, with two branching lines.</desc>
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="#182C2B"/>
-  <path d="M35 63V30l24 17h12l23-17v33c0 19-13 31-30 31H52L39 104V87c-3-5-4-13-4-24Z" fill="#F4EAD5" stroke="#F4EAD5" stroke-linejoin="round" stroke-width="4"/>
-  <path d="M45 47v16m38-16v16" fill="none" stroke="#E39B69" stroke-linecap="round" stroke-width="5"/>
-  <circle cx="52" cy="67" r="3.5" fill="#182C2B"/>
-  <circle cx="76" cy="67" r="3.5" fill="#182C2B"/>
-  <path d="M57 77h14l-7 7z" fill="#182C2B" stroke="#182C2B" stroke-linejoin="round" stroke-width="2.5"/>
-  <path d="M91 83h11v15m-11-7 5 14h9" fill="none" stroke="#9CD4BF" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
-  <circle cx="102" cy="98" r="3" fill="#9CD4BF"/>
-  <circle cx="107" cy="105" r="3" fill="#9CD4BF"/>
+  <desc id="desc">A lowercase d drawn as an open diagram with two incoming lines.</desc>
+  <g fill="none" stroke="#272d27" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 13v33A18 18 0 1 1 38 28h18"/>
+    <path d="M12 36h11m-11 18h10"/>
+  </g>
+  <g fill="#272d27">
+    <circle cx="12" cy="36" r="2.75"/>
+    <circle cx="12" cy="54" r="2.75"/>
+  </g>
 </svg>

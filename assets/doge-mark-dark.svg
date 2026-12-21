@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
+  <title id="title">Doge</title>
+  <desc id="desc">A lowercase d drawn as an open diagram with two incoming lines.</desc>
+  <g fill="none" stroke="#e3e5da" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 13v33A18 18 0 1 1 38 28h18"/>
+    <path d="M12 36h11m-11 18h10"/>
+  </g>
+  <g fill="#e3e5da">
+    <circle cx="12" cy="36" r="2.75"/>
+    <circle cx="12" cy="54" r="2.75"/>
+  </g>
+</svg>
