@@ -6,9 +6,11 @@ A tool-using agent can solve an equation or redraw a figure once the task and it
 
 Consider a conversation with two plots and different parameter changes. Someone asks: “Use the geometry from the first plot, but keep the wavelength we just switched to.” The message to reply to, the object to modify, and the source of the new parameter need not be the same message. Getting the operation right is not enough; the agent must bind each part of it to the intended input.
 
-## The system today
+## Doge-SAGE: the system today
 
 [Doge v5](../doge-v5/README.md) provides a deployed setting for these questions. Its [capability registry](../doge-v5/plugins/doge_shared/resources/capability_registry.json) ties together commands, tool discovery, help, and usage accounting. Direct commands and agent tools reuse the same domain implementations. Simulation, scientific retrieval, language tools, and shared games give the system multiple kinds of interaction with different demands on state.
+
+The [original research poster](https://www.runnelzhang.com/posters/doge-sage) describes the system's design around a shared capability layer, state with different lifetimes, and event-local work over shared history.
 
 The next architectural question is whether to elevate tool results to **typed, replayable objects**. A reference could then identify not just a message but also the output, its input parameters, and the version from which it was derived. A photograph redrawn by a Fourier transform and a scientific plot reconstructed with different parameters are two instances of the same problem: what changed, what should stay fixed, and where did each input come from?
 
