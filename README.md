@@ -20,13 +20,11 @@
   <a href="#system-architecture">Architecture</a> · <a href="#quick-start">Deploy</a> · <a href="doge-v5/HELP.md">Commands</a> · <a href="docs/research.md">Research</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-**A slow tool call should not hold up the whole group.**
-
-Doge-SAGE is a self-hosted, open-source agent for QQ groups. It runs scientific tools, looks up sources, and takes part in group activities without turning everyone’s requests into a single queue. On AstrBot 4.27, messages that wake Doge start independent runs in the same conversation; the runtime serializes the history write, not the whole model-and-tool loop.
+Doge-SAGE is a self-hosted, open-source agent for QQ groups. It runs scientific tools, retrieves sources, and hosts shared activities. On AstrBot 4.27, each message that wakes Doge starts an independent run in the same conversation; history writes are coordinated per conversation.
 
 ## System architecture
 
-The system separates **who is asking**, **what may run**, and **what gets written back**. That distinction matters in a group: two messages can share a conversation without sharing one execution lifecycle.
+The runtime connects message context, the group’s tool policy, and shared conversation history.
 
 ```mermaid
 flowchart TB
@@ -53,26 +51,24 @@ flowchart TB
     T --- W["Compute · retrieve · render · play"]
 ```
 
-**Execution.** An admitted message gets its own runner and stop callback. Model calls and tool work may overlap for two events in one conversation. When a run completes, Doge reloads the latest history under a short, per-conversation lock and merges the new material. A short request does not have to sit behind a longer one simply because both arrived in the same room. [Read the runtime implementation](doge-v5/plugins/doge_shared/parallel_agent.py).
+**Execution.** Each event gets its own runner and stop callback, so model calls and tool work can overlap. When a run completes, Doge takes a short per-conversation lock, reloads the latest history, and merges its new material. [Read the runtime implementation](doge-v5/plugins/doge_shared/parallel_agent.py).
 
-**Capabilities.** A slash command bypasses the model. A natural-language request can select and combine tools. Both use the same domain handlers, and the group’s module policy applies to both. The [capability registry](doge-v5/plugins/doge_shared/resources/capability_registry.json) also drives public help and canonical usage accounting, so aliases and tool entry points do not become independent inventories.
+**Capabilities.** Slash commands call the domain handlers directly. The agent can select and combine those same handlers within the group’s module policy. The [capability registry](doge-v5/plugins/doge_shared/resources/capability_registry.json) drives public help, alias resolution, and usage accounting.
 
 **State and presentation.** The optional [group-context adaptation](doge-v5/patches/astrbot_plugin_group_chat_plus/manifest.json) separates stable prompt material from turn-local context and distinguishes the decision to reply from the construction of that reply. A tool can produce a chart without posting it immediately: the agent can inspect event-local media and choose what to publish, while the direct command still offers the tool’s output. [Plugin architecture](doge-v5/PLUGIN_ARCHITECTURE.md) · [Result contracts](doge-v5/TRUTHFULNESS.md).
 
 ### Execution example: two requests, one conversation
 
-Someone starts a time-consuming visualization. While it is running, another person asks a short question. The short run can finish first. When the first run eventually completes, Doge reads the latest history and merges the new material rather than replacing the other person’s completed turn with an older snapshot.
+A group member starts a visualization; another asks a short question while the plot renders. The short run can finish first. The visualization then merges its result into the updated history.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/shared-runs-dark.svg">
   <img src="assets/shared-runs.svg" width="760" alt="A starts first; B starts later and finishes first; A writes back to history that already contains B.">
 </picture>
 
-The figure shows an example execution order, not a latency measurement. Separate runs can start from the same saved history: an active run need not see another run’s unfinished work. The lock covers merges of conversation history in the runtime process; it does not serialize all tool effects.
+Concurrent runs can begin from the same saved history. The lock covers history merges within the runtime process.
 
-## A workbench, not just a chat interface
-
-A group can run a calculation, look up a reference, and start a game without switching bots or asking the model to invent an answer. These are representative things Doge can do today:
+## The group workbench
 
 | Try | What the group gets |
 | --- | --- |
@@ -82,15 +78,15 @@ A group can run a calculation, look up a reference, and start a game without swi
 | `/lang tangut lookup <query>` | Dictionary-grounded lexical results. The language tools distinguish lookup from translation and rendering. |
 | `/lab life continue` | Another step in the group’s current cellular-automaton run, using the saved board instead of starting over. |
 
-Use a command when you know the operation and want its direct output. Use natural language when you want the agent to pick tools or combine multiple results. The two paths reach the same domain implementations, so a computation available to the agent is not a separate, hidden implementation.
+Use a command for direct output, or ask the agent to select tools and combine their results.
 
 ### Three ways to use the workbench
 
-**From a question to evidence.** Start with a paper search, follow a record into its source, and use a diagram or typeset response to bring the result back to the group. The [academic tools](doge-v5/ACADEMIC.md) and [typesetting tools](doge-v5/TYPESET.md) use the same interfaces as other Doge capabilities.
+**From a question to evidence.** Find a paper, follow the record to its source, and share a diagram or a typeset result. [Academic tools](doge-v5/ACADEMIC.md) · [Typesetting tools](doge-v5/TYPESET.md).
 
 **From an idea to a manipulable example.** In the [scientific playground](doge-v5/PLAYGROUND.md) the parameters are visible: change a boundary condition, a temperature, or a frequency and compare the response. Tools do the computation; the agent can help decide which comparison is worth looking at.
 
-**From a one-shot reply to a shared activity.** Conway’s Life keeps a board for the group and accepts a later continuation. Language tools expose dictionary lookup and surface forms, and games have explicit commands. That range of uses makes the group a real operating environment, not just a chat skin for one benchmark.
+**From a reply to a shared activity.** Conway’s Life saves the group’s board so another member can continue it later.
 
 ## Quick start
 
@@ -122,7 +118,7 @@ Reload AstrBot and send **`/help`** in the connected QQ group. A Doge help card 
 
 ## Research direction
 
-An independent run can still pick the wrong object: “use the first plot’s geometry and the latest wavelength” may refer to two different turns and two different outputs. The current runtime makes this a useful design problem rather than assuming that the last message defines the task. Our [research notes](docs/research.md) separate task reference from scheduling and spell out a comparison between chat history, flat result references, and structured provenance. The same problem appears in collaborative science and in everyday creative play.
+“Use the first plot’s geometry and the latest wavelength” can refer to outputs from two different turns. The [research notes](docs/research.md) separate resolving those references from scheduling independent runs, and compare chat history, flat result references, and structured provenance.
 
 [Runtime architecture](doge-v5/ARCHITECTURE.md) · [Result contracts](doge-v5/TRUTHFULNESS.md) · [Research poster](https://www.runnelzhang.com/posters/doge-sage) · [Archived vector redraw](assets/doge-sage-overview.svg)
 
