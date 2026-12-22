@@ -94,6 +94,8 @@ For overlapping agent runs, mention Doge in the first two messages before either
 
 Send `/lab life status` after each leg and compare the GIFs. At generation **76**, the glider reaches the lower-right corner. At **164**, it returns to the center. Both boards have five live cells. Only the grid tells you whether the glider made it home.
 
+**Split the last leg.** Start again and reach generation 76. Have two people send `/lab life continue 40` and `/lab life continue 48` at the same time. Doge advances the same board twice, reaching generation 164. Other groups can run their own simulations in parallel. [Local replay of the original relay](doge-v5/examples/glider_relay.py)
+
 ## In the group chat
 
 <picture>
