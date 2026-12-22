@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 302" role="img" aria-labelledby="title desc">
   <title id="title">独立运行，共享历史，接续棋盘</title>
-  <desc id="desc">小瑞先提交计算结果，小林再合入模拟记录。小梅用小瑞算出的代数接着小林的棋盘继续。</desc>
+  <desc id="desc">Bob 先提交计算结果，Alice 再合入模拟记录。Carol 用 Bob 算出的步数继续推进 Alice 的棋盘。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#166c61"/></marker>
     <pattern id="grid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0H0V9" fill="none" stroke="#253349" stroke-opacity=".36"/></pattern>
@@ -25,14 +25,14 @@
       <circle cx="194" cy="84" r="6"/><circle cx="449" cy="84" r="6"/><circle cx="626" cy="84" r="6"/><circle cx="783" cy="84" r="6"/>
     </g>
     <g text-anchor="middle" font-weight="bold">
-      <text x="406" y="30">小林 · 模拟 76 代</text>
-      <text x="340" y="149">小瑞 · 4 × 41 − 76 = 88</text>
+      <text x="406" y="30">Alice · 模拟 76 代</text>
+      <text x="340" y="149">Bob · 4 × 41 − 76 = 88</text>
       <text x="194" y="112">H₀</text>
-      <text x="449" y="71">H₀ + 小瑞</text>
-      <text x="626" y="115">H₀ + 小瑞 + 小林</text>
-      <text x="774" y="67">小梅</text>
-      <text x="325" y="218">小林 +76</text>
-      <text x="595" y="218">小梅 +88</text>
+      <text x="449" y="71">H₀ + Bob</text>
+      <text x="626" y="115">H₀ + Bob + Alice</text>
+      <text x="774" y="67">Carol</text>
+      <text x="325" y="218">Alice +76</text>
+      <text x="595" y="218">Carol +88</text>
     </g>
     <g text-anchor="middle" fill="#166c61">
       <text x="533" y="73">合并历史</text>
