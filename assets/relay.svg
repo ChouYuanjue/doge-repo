@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 302" role="img" aria-labelledby="title desc">
+  <title id="title">Independent runs, shared history and a resumable board</title>
+  <desc id="desc">From a common snapshot, the calculation commits before the simulation. Mei reads the result and resumes the saved board.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#166c61"/></marker>
+    <pattern id="grid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0H0V9" fill="none" stroke="#253349" stroke-opacity=".36"/></pattern>
+    <g id="board"><rect width="81" height="81" fill="url(#grid)"/><rect width="81" height="81" fill="none" stroke="#253349" stroke-opacity=".44"/></g>
+    <path id="glider" fill="#166c61" d="M9 0h9v9H9zM18 9h9v9h-9zM0 18h27v9H0z"/>
+  </defs>
+  <g font-family="Arial, 'Microsoft YaHei', sans-serif" fill="#253349" font-size="17">
+    <g font-size="20" font-weight="bold">
+      <text x="6" y="28">Agent runs</text>
+      <text x="6" y="214">Life board</text>
+    </g>
+    <text x="6" y="53">One conversation</text>
+    <text x="6" y="239">One session</text>
+    <path d="M6 166H814" stroke="#253349" stroke-opacity=".25"/>
+    <g fill="none" stroke="#166c61" stroke-width="2.4" marker-end="url(#arrow)">
+      <path d="M194 84C231 84 224 46 260 46H603Q626 46 626 69"/>
+      <path d="M194 84C231 84 224 122 260 122H423Q449 122 449 99"/>
+      <path d="M460 84H609"/><path d="M638 84H770"/>
+      <path d="M245 231H404"/><path d="M517 231H674"/>
+    </g>
+    <g fill="#166c61">
+      <circle cx="194" cy="84" r="6"/><circle cx="449" cy="84" r="6"/><circle cx="626" cy="84" r="6"/><circle cx="783" cy="84" r="6"/>
+    </g>
+    <g text-anchor="middle" font-weight="bold">
+      <text x="406" y="30">Lin · simulate 76 generations</text>
+      <text x="340" y="149">Rui · 4 × 41 − 76 = 88</text>
+      <text x="194" y="112">H₀</text>
+      <text x="449" y="71">H₀ + Rui</text>
+      <text x="626" y="115">H₀ + Rui + Lin</text>
+      <text x="774" y="67">Mei</text>
+      <text x="325" y="218">Lin +76</text>
+      <text x="595" y="218">Mei +88</text>
+    </g>
+    <g text-anchor="middle" fill="#166c61">
+      <text x="533" y="73">Merge</text>
+      <text x="325" y="257">Save grid</text>
+      <text x="595" y="257">Resume grid</text>
+    </g>
+    <g transform="translate(149 190)"><use href="#board"/><use href="#glider" x="27" y="27"/></g>
+    <g transform="translate(420 190)"><use href="#board"/><use href="#glider" x="54" y="54"/></g>
+    <g transform="translate(690 190)"><use href="#board"/><use href="#glider" x="27" y="27"/></g>
+    <g text-anchor="middle">
+      <text x="190" y="295">Start</text>
+      <text x="461" y="295">Generation 76</text>
+      <text x="731" y="295">164 · home</text>
+    </g>
+  </g>
+</svg>

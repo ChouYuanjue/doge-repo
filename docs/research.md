@@ -1,18 +1,69 @@
-# One conversation, many ongoing tasks
+# State ownership in multi-party AI agents
 
-A tool-using agent can solve an equation or redraw a figure once the task and its inputs are known. A shared chat makes that premise unstable. People work on different things in the same conversation. A request can name a familiar action and still leave its target distributed across earlier human messages and tool results.
+Two people ask an agent to redraw “my picture.” The action is the same; the target changes with the speaker. Now both ask to continue “our simulation.” Here the target should stay fixed when the speaker changes. Both requests appear in one transcript.
 
-**Research question:** What state should a shared agent preserve so that a person can continue, compare, or revise the right piece of work without first selecting a dedicated workspace?
+**Research question:** How should an agent decide which state follows the speaker, which state follows the task, and which state belongs to the whole conversation?
 
-Consider a conversation with two plots and different parameter changes. Someone asks: “Use the geometry from the first plot, but keep the wavelength we just switched to.” The message to reply to, the object to modify, and the source of the new parameter need not be the same message. Getting the operation right is not enough; the agent must bind each part of it to the intended input.
+## A change of speaker as a probe
 
-## Doge-SAGE: the system today
+Hold the group, available inputs and wording fixed. Change just the sender or one quotation. Each row specifies a prediction about the object the agent should select before judging the generated reply.
+
+| Fixed context | Intervention | Expected selection |
+| --- | --- | --- |
+| Lin and Rui each posted one image in the last minute. | Switch the sender of `/fourier image 64 160` from Lin to Rui. | The selected image switches from Lin’s to Rui’s. |
+| Lin explicitly quotes Rui’s image. | Add a new image to Lin’s current request. | The new attachment takes precedence over the quote. |
+| Lin saved a Life board at generation 76. | Have Mei issue `/lab life continue 88` instead of Lin, starting from the same saved board in each case. | Both continuations read the same grid and advance it to generation 164. |
+| Two runs start from the same history. | Reverse the order of ordinary commits with distinct new tails. | Both turns remain present, in commit order. |
+
+The [material resolver](../doge-v5/plugins/doge_shared/materials.py) uses the session, sender and media type for its fallback lookup. The [board store](../doge-v5/plugins/doge_shared/life_state.py) uses the session alone. The [history writer](../doge-v5/plugins/doge_shared/parallel_agent.py) synchronizes on the conversation ID. A single “most recent” rule cannot satisfy all three cases.
+
+## What a summary loses
+
+At generation 76, a glider has five live cells. At generation 164, it has five live cells. Only one of those boards is back at the start. A summary that faithfully records the population loses the very fact the group wants to know.
+
+The exact board supports continuation. A rendered GIF supports inspection. A sentence about population supports a different question. Which representation should persist depends on the next operation the group wants to perform.
+
+## History at commit time
+
+In the [glider relay](../README.md#shared-state-in-practice-the-glider-relay), Lin asks for the first 76 generations. Rui supplies the board size and period in a separate question. Both requests can begin from the same saved history `H₀`. Rui’s answer can become visible to the group while Lin’s run still holds an earlier snapshot.
+
+The [merge function](../doge-v5/plugins/doge_shared/parallel_agent.py) compares three sequences: the snapshot at start, the latest stored history, and the history proposed by the completing runner. Here `A` and `B` denote complete turn tails, potentially including several entries.
+
+| Writer | Snapshot | Latest | Proposed | Saved |
+| --- | --- | --- | --- | --- |
+| Rui | H₀ | H₀ | H₀ B | H₀ B |
+| Lin | H₀ | H₀ B | H₀ A | H₀ B A |
+| Lin repeats the write | H₀ | H₀ B A | H₀ A | H₀ B A |
+
+The duplicate check compares the exact suffix. If context compression rewrites the starting prefix, the writer accepts the rewrite when the stored history is unchanged. With a competing write, it retains the latest history and appends the proposed entries after their longest common prefix, checking the suffix again. [Runtime tests](../doge-v5/tests/test_parallel_agent.py)
+
+## State at handoff
+
+Mei needs two inputs. The number **88** comes from Rui’s answer. The starting grid comes from Lin’s simulation. The [session store](../doge-v5/plugins/doge_shared/life_state.py) preserves the square array, rule, boundary, label and generation. The [simulator](../doge-v5/plugins/doge_shared/visual_lab_fun.py) can therefore advance every generation even when the GIF samples only some frames.
+
+Repeat the relay with a `dead` boundary instead of `wrap`. The path to the corner stays the same, but the continuation changes when cells at the edge lose their neighbors across the seam.
+
+The conversation lock protects history writes. The Life plugin maintains a single current board per session. Two people advancing that board at once could read the same starting grid. A versioned board would let the second writer choose between continuing the newer grid and keeping a separate branch.
+
+## From one board to two sources
+
+The [diffraction tool](../doge-v5/plugins/doge_shared/visual_lab_more.py) exposes three parameters. Try these first two commands, then ask: “Use the geometry from the first plot, but keep the wavelength we just switched to.”
+
+| Plot | Command | Parameter sources |
+| --- | --- | --- |
+| First | `/lab diffraction 4 1 0.5` | Separation 4, width 1, wavelength 0.5 |
+| Second | `/lab diffraction 6 2 0.7` | Separation 6, width 2, wavelength 0.7 |
+| Requested | `/lab diffraction 4 1 0.7` | Separation and width from the first; wavelength from the second |
+
+Replying to the second plot locates one message. Reconstructing the requested figure requires a source for each argument. A useful result record would carry the operation, arguments, producing turn and references to parent results. A reader could then inspect why each value was chosen and replay the command directly.
+
+## Implementation map
 
 [Doge v5](../doge-v5/README.md) provides a deployed setting for these questions. Its [capability registry](../doge-v5/plugins/doge_shared/resources/capability_registry.json) ties together commands, tool discovery, help, and usage accounting. Direct commands and agent tools reuse the same domain implementations. Simulation, scientific retrieval, language tools, and shared games give the system multiple kinds of interaction with different demands on state.
 
 The [original research poster](https://www.runnelzhang.com/posters/doge-sage) describes the system's design around a shared capability layer, state with different lifetimes, and event-local work over shared history.
 
-The next architectural question is whether to elevate tool results to **typed, replayable objects**. A reference could then identify not just a message but also the output, its input parameters, and the version from which it was derived. A photograph redrawn by a Fourier transform and a scientific plot reconstructed with different parameters are two instances of the same problem: what changed, what should stay fixed, and where did each input come from?
+The [command bridge](../doge-v5/plugins/doge_shared/agent_bridge.py) captures media for the current event. For a Fourier reconstruction, replay also calls for a durable reference to the original image and the number of vectors. Those inputs have different lifetimes from the handle used to publish a preview.
 
 ## Evaluation design
 

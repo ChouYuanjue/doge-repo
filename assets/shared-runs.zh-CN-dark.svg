@@ -6,11 +6,11 @@
     <path d="M170 55h536M170 94h536" stroke-dasharray="2 5" opacity=".48"/>
     <path d="M437 97v47m154-83v83" stroke-dasharray="3 4"/>
   </g>
-  <g fill="none" stroke="#8ab7d0" stroke-width="4" stroke-linecap="round">
-    <path d="M177 55h414m-304 39h150"/>
+  <g fill="none" stroke="#67d7be" stroke-width="4" stroke-linecap="round">
+    <path d="M177 55h414" stroke="#e2eaf5"/><path d="M287 94h150"/>
   </g>
-  <g fill="#8ab7d0">
-    <circle cx="177" cy="55" r="3.5"/><circle cx="591" cy="55" r="3.5"/>
+  <g fill="#67d7be">
+    <circle fill="#e2eaf5" cx="177" cy="55" r="3.5"/><circle fill="#e2eaf5" cx="591" cy="55" r="3.5"/>
     <circle cx="287" cy="94" r="3.5"/><circle cx="437" cy="94" r="3.5"/>
   </g>
   <g fill="#242c35">
@@ -18,7 +18,7 @@
     <rect x="438" y="136" width="152" height="30" rx="3"/>
     <rect x="592" y="136" width="114" height="30" rx="3"/>
   </g>
-  <g font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="600" fill="#e5e8ea">
+  <g font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="600" fill="#e2eaf5">
     <text x="12" y="60">A · 长任务</text>
     <text x="12" y="99">B · 短任务</text>
     <text x="12" y="155">共享历史</text>

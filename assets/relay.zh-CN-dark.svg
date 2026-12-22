@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 302" role="img" aria-labelledby="title desc">
+  <title id="title">独立运行，共享历史，接续棋盘</title>
+  <desc id="desc">小瑞先提交计算结果，小林再合入模拟记录。小梅用小瑞算出的代数接着小林的棋盘继续。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#78d8bf"/></marker>
+    <pattern id="grid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0H0V9" fill="none" stroke="#dae4ef" stroke-opacity=".36"/></pattern>
+    <g id="board"><rect width="81" height="81" fill="url(#grid)"/><rect width="81" height="81" fill="none" stroke="#dae4ef" stroke-opacity=".44"/></g>
+    <path id="glider" fill="#78d8bf" d="M9 0h9v9H9zM18 9h9v9h-9zM0 18h27v9H0z"/>
+  </defs>
+  <g font-family="Arial, 'Microsoft YaHei', sans-serif" fill="#dae4ef" font-size="17">
+    <g font-size="20" font-weight="bold">
+      <text x="6" y="28">智能体执行</text>
+      <text x="6" y="214">生命游戏</text>
+    </g>
+    <text x="6" y="53">同一段对话</text>
+    <text x="6" y="239">同一张棋盘</text>
+    <path d="M6 166H814" stroke="#dae4ef" stroke-opacity=".25"/>
+    <g fill="none" stroke="#78d8bf" stroke-width="2.4" marker-end="url(#arrow)">
+      <path d="M194 84C231 84 224 46 260 46H603Q626 46 626 69"/>
+      <path d="M194 84C231 84 224 122 260 122H423Q449 122 449 99"/>
+      <path d="M460 84H609"/><path d="M638 84H770"/>
+      <path d="M245 231H404"/><path d="M517 231H674"/>
+    </g>
+    <g fill="#78d8bf">
+      <circle cx="194" cy="84" r="6"/><circle cx="449" cy="84" r="6"/><circle cx="626" cy="84" r="6"/><circle cx="783" cy="84" r="6"/>
+    </g>
+    <g text-anchor="middle" font-weight="bold">
+      <text x="406" y="30">小林 · 模拟 76 代</text>
+      <text x="340" y="149">小瑞 · 4 × 41 − 76 = 88</text>
+      <text x="194" y="112">H₀</text>
+      <text x="449" y="71">H₀ + 小瑞</text>
+      <text x="626" y="115">H₀ + 小瑞 + 小林</text>
+      <text x="774" y="67">小梅</text>
+      <text x="325" y="218">小林 +76</text>
+      <text x="595" y="218">小梅 +88</text>
+    </g>
+    <g text-anchor="middle" fill="#78d8bf">
+      <text x="533" y="73">合并历史</text>
+      <text x="325" y="257">保存棋盘</text>
+      <text x="595" y="257">读取棋盘</text>
+    </g>
+    <g transform="translate(149 190)"><use href="#board"/><use href="#glider" x="27" y="27"/></g>
+    <g transform="translate(420 190)"><use href="#board"/><use href="#glider" x="54" y="54"/></g>
+    <g transform="translate(690 190)"><use href="#board"/><use href="#glider" x="27" y="27"/></g>
+    <g text-anchor="middle">
+      <text x="190" y="295">初态</text>
+      <text x="461" y="295">第 76 代</text>
+      <text x="731" y="295">第 164 代 · 回到原位</text>
+    </g>
+  </g>
+</svg>
