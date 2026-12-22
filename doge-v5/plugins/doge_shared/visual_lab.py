@@ -611,6 +611,8 @@ def linear_map(output_dir: Path, a: float, b: float, c: float, d: float) -> tupl
 
 
 def help_text() -> str:
+    from .visual_lab_extra import help_text as more_help
+
     return (
         "Doge Scientific Playground /lab\n"
         "  /lab fractal mandelbrot [cx] [cy] [zoom]\n"
@@ -628,7 +630,7 @@ def help_text() -> str:
         "  /lab orbit [figure8]\n"
         "  /lab reaction [{spots|worms|mitosis|coral}]\n"
         "  /lab linear <a> <b> <c> <d>\n"
-        + __import__("doge_v5.visual_lab_extra", fromlist=["help_text"]).help_text()
+        + more_help()
     )
 
 

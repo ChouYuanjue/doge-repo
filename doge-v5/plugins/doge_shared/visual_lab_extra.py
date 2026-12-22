@@ -253,6 +253,8 @@ def langton_ant(output_dir: Path, steps: int=18000, size: int=401) -> tuple[Path
 
 
 def help_text() -> str:
+    from .visual_lab_more import help_text as more_help
+
     return (
         "  /lab complex [{z|z2+1|z3-1|1/z|sin|exp}] [zoom]\n"
         "  /lab newton [degree] [zoom]\n"
@@ -265,7 +267,7 @@ def help_text() -> str:
         "  /lab spectrum [{sine|square|saw|chirp}] [frequency]\n"
         "  /lab sandpile [grains]\n"
         "  /lab ant [steps]\n"
-        + __import__("doge_v5.visual_lab_more", fromlist=["help_text"]).help_text()
+        + more_help()
     )
 
 

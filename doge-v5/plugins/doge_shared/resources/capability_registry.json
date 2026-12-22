@@ -1823,7 +1823,7 @@
     {
       "id": "lab.diffraction",
       "path": "lab diffraction",
-      "summary": "双缝/单缝衍射",
+      "summary": "双缝衍射：按会话保存最近 20 张图的参数，返回图号与复现指令。",
       "usage": "/lab diffraction [slit_sep] [slit_width] [wavelength]",
       "aliases": [
         "lab slit"
@@ -1843,7 +1843,49 @@
           "name": "[wavelength]",
           "description": "可选波长，默认 0.5；三者须为正。"
         }
-      ]
+      ],
+      "examples": [
+        "/lab diffraction 4 1 0.5",
+        "/lab diffraction 6 2 0.7"
+      ],
+      "agent_notes": "绘图后保留结果中的图号。跨图继承参数请查 /lab diffraction list，再用 /lab diffraction mix。"
+    },
+    {
+      "id": "lab.diffraction.list",
+      "path": "lab diffraction list",
+      "summary": "按图号从新到旧列出当前会话最近 20 张衍射图的参数与来源。",
+      "usage": "/lab diffraction list",
+      "aliases": [
+        "lab slit list"
+      ],
+      "args": "none",
+      "kind": "command",
+      "agent_notes": "Look up diffraction plot IDs in the current session. 图号按保存顺序分配；同一会话有多个可能来源时请确认图号。"
+    },
+    {
+      "id": "lab.diffraction.mix",
+      "path": "lab diffraction mix",
+      "summary": "组合两张衍射图：沿用第一张的缝距、缝宽和第二张的波长。",
+      "usage": "/lab diffraction mix <geometry_id> <wavelength_id>",
+      "aliases": [
+        "lab slit mix"
+      ],
+      "args": "required",
+      "kind": "command",
+      "parameters": [
+        {
+          "name": "<geometry_id>",
+          "description": "提供缝距、缝宽的图号，如 D1。"
+        },
+        {
+          "name": "<wavelength_id>",
+          "description": "提供波长的图号，如 D2。"
+        }
+      ],
+      "examples": [
+        "/lab diffraction mix D1 D2"
+      ],
+      "agent_notes": "Reuse slit geometry and wavelength from two diffraction plots. 先从 /lab diffraction list 或当前工具结果确认实际图号，保留新图号、来源和复现指令。"
     },
     {
       "id": "lab.replicator",

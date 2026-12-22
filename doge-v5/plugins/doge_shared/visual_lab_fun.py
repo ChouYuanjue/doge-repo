@@ -358,13 +358,15 @@ def beats(output_dir: Path, f1: float=9.0, f2: float=10.0, seconds: float=3.0) -
 
 
 def help_text() -> str:
+    from .visual_lab_fun2 import help_text as more_help
+
     return (
         "  /lab life [seed] [steps] [rule] [dead|wrap] [size]    # animated GIF; seed 可为 glider/blinker/rpentomino/gun/acorn/random/rle:/cells:\n"
         "  /lab life continue [steps] [rule] [dead|wrap]          # 接着当前群/会话上一次最终棋盘继续演化\n"
         "  /lab life status | clear                               # 查看/清除当前群的保存状态\n"
         "  /lab dla [particles]\n"
         "  /lab beats [f1] [f2] [seconds]\n"
-        + __import__("doge_v5.visual_lab_fun2", fromlist=["help_text"]).help_text()
+        + more_help()
     )
 
 
