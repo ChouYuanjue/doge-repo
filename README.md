@@ -25,7 +25,7 @@ Doge-SAGE is a self-hosted **multi-user agent for QQ groups**. It runs overlappi
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
-  <img src="assets/architecture.svg" width="100%" alt="Two speakers request Fourier drawings. Each runner uses its own speaker’s image. Rui finishes first, and Lin appends to the updated history.">
+  <img src="assets/architecture.svg" width="100%" alt="Two speakers request Fourier drawings. Each runner uses its own speaker’s image. Bob finishes first, and Alice appends to the updated history.">
 </picture>
 
 *Figure 1. Two speakers, one conversation.* Both speakers ask for a Fourier drawing of their own upload. Run B finishes first; run A adds its turn to the history that already contains B.
@@ -36,7 +36,7 @@ Messages arrive in one stream, but the tasks they describe can belong to differe
 
 ### Whose image does the agent use?
 
-Lin uploads a drawing. Rui posts another. Both send `/fourier image 64 160`. A lookup for the newest image in the room would give Rui’s drawing to both runs.
+Alice uploads a drawing. Bob posts another. Both send `/fourier image 64 160`. A lookup for the newest image in the room would give Bob’s drawing to both runs.
 
 Doge’s [material resolver](doge-v5/plugins/doge_shared/materials.py) checks the current attachment first, then a quoted attachment, then recent material from **the same sender in the same session**. The default cache window is five minutes. Quoting another member’s image lets the sender deliberately switch subjects. The [Fourier renderer](doge-v5/plugins/doge_playground/fourier.py) then traces the chosen contours with rotating vectors.
 
@@ -49,11 +49,11 @@ A conversation-wide queue makes a short request wait for a long render. Giving e
   <img src="assets/shared-runs.svg" width="760" alt="A starts first. B starts later and commits first. A appends its turn to the history containing B.">
 </picture>
 
-**Read.** In [AstrBot’s native runner](doge-v5/ARCHITECTURE.md), each wake event has a starting history, a current message and its own stop callback. Lin and Rui can both read `H₀`. Even with the same starting history, each run receives a different image.
+**Read.** In [AstrBot’s native runner](doge-v5/ARCHITECTURE.md), each wake event has a starting history, a current message and its own stop callback. Alice and Bob can both read `H₀`. Even with the same starting history, each run receives a different image.
 
 **Execute.** Model calls and tool work can overlap. The optional [group context adapter](doge-v5/patches/astrbot_plugin_group_chat_plus/manifest.json) separates deciding when to speak from composing the answer. That lets the reply use the current speaker’s context while keeping the [persona](doge-v5/PERSONA.md) stable across turns.
 
-**Commit.** The [history writer](doge-v5/plugins/doge_shared/parallel_agent.py) takes a short in-process lock for that conversation and reads the latest saved history. On a normal append it strips the starting prefix from the proposed transcript and adds only the new entries. If Rui commits first, Lin proposes `H₀ + A` but the writer saves `H₀ + B + A`. The [merge rules](docs/research.md#history-at-commit-time) also cover repeated tails and context compression.
+**Commit.** The [history writer](doge-v5/plugins/doge_shared/parallel_agent.py) takes a short in-process lock for that conversation and reads the latest saved history. On a normal append it strips the starting prefix from the proposed transcript and adds only the new entries. If Bob commits first, Alice proposes `H₀ + A` but the writer saves `H₀ + B + A`. The [merge rules](docs/research.md#history-at-commit-time) also cover repeated tails and context compression.
 
 ### What survives a turn?
 
@@ -65,7 +65,7 @@ A conversation-wide queue makes a short request wait for a long render. Giving e
 | [Media assets](doge-v5/plugins/doge_shared/agent_bridge.py) | Current event | See the GIF that Doge selects for the group. Its temporary tool handle expires with the event. |
 | [Module policy](doge-v5/plugins/doge_shared/module_control.py) | Group | Use the same enabled modules through chat and direct commands. |
 
-The distinction becomes visible when the speaker changes. Switching from Lin to Rui changes the default image. Switching speakers in a shared game preserves the board. The tool determines the scope of the lookup.
+The distinction becomes visible when the speaker changes. Switching from Alice to Bob changes the default image. Switching speakers in a shared game preserves the board. The tool determines the scope of the lookup.
 
 ### One implementation for chat and commands
 
@@ -81,16 +81,16 @@ The agent can collect images from several calls and choose which ones to post wi
 
 | Who | Ask Doge in the group | Direct command |
 | --- | --- | --- |
-| Lin | Run a glider for 76 generations on a 41 × 41 torus. Show the GIF. | `/lab life glider 76 B3/S23 wrap 41` |
-| Rui | It moves one cell every four generations. How many more after 76 to go all the way around a 41 × 41 board? | `/math simplify 4*41-76` |
-| Mei | Continue this group’s Life board for another 88 generations. | `/lab life continue 88` |
+| Alice | Run a glider for 76 generations on a 41 × 41 torus. Show the GIF. | `/lab life glider 76 B3/S23 wrap 41` |
+| Bob | It moves one cell every four generations. How many more after 76 to go all the way around a 41 × 41 board? | `/math simplify 4*41-76` |
+| Carol | Continue this group’s Life board for another 88 generations. | `/lab life continue 88` |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/relay-dark.svg">
-  <img src="assets/relay.svg" width="100%" alt="Lin and Rui start from one conversation. Rui’s calculation commits first. Lin’s turn merges into that history and the simulator saves board 76. Mei continues it for 88 steps.">
+  <img src="assets/relay.svg" width="100%" alt="Alice and Bob start from one conversation. Bob’s calculation commits first. Alice’s turn merges into that history and the simulator saves board 76. Carol continues it for 88 steps.">
 </picture>
 
-For overlapping agent runs, mention Doge in the first two messages before either reply arrives. Each gives enough information to work independently. Wait for the board to be saved before sending Mei’s message. For a repeatable game, send the commands in the last column in order in a dedicated group session. Starting a new board replaces that session’s previous one.
+For overlapping agent runs, mention Doge in the first two messages before either reply arrives. Each gives enough information to work independently. Wait for the board to be saved before sending Carol’s message. For a repeatable game, send the commands in the last column in order in a dedicated group session. Starting a new board replaces that session’s previous one.
 
 Send `/lab life status` after each leg and compare the GIFs. At generation **76**, the glider reaches the lower-right corner. At **164**, it returns to the center. Both boards have five live cells. Only the grid tells you whether the glider made it home.
 

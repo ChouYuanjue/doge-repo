@@ -10,9 +10,9 @@ Hold the group, available inputs and wording fixed. Change just the sender or on
 
 | Fixed context | Intervention | Expected selection |
 | --- | --- | --- |
-| Lin and Rui each posted one image in the last minute. | Switch the sender of `/fourier image 64 160` from Lin to Rui. | The selected image switches from Lin’s to Rui’s. |
-| Lin explicitly quotes Rui’s image. | Add a new image to Lin’s current request. | The new attachment takes precedence over the quote. |
-| Lin saved a Life board at generation 76. | Have Mei issue `/lab life continue 88` instead of Lin, starting from the same saved board in each case. | Both continuations read the same grid and advance it to generation 164. |
+| Alice and Bob each posted one image in the last minute. | Switch the sender of `/fourier image 64 160` from Alice to Bob. | The selected image switches from Alice’s to Bob’s. |
+| Alice explicitly quotes Bob’s image. | Add a new image to Alice’s current request. | The new attachment takes precedence over the quote. |
+| Alice saved a Life board at generation 76. | Have Carol issue `/lab life continue 88` instead of Alice, starting from the same saved board in each case. | Both continuations read the same grid and advance it to generation 164. |
 | Two runs start from the same history. | Reverse the order of ordinary commits with distinct new tails. | Both turns remain present, in commit order. |
 
 The [material resolver](../doge-v5/plugins/doge_shared/materials.py) uses the session, sender and media type for its fallback lookup. The [board store](../doge-v5/plugins/doge_shared/life_state.py) uses the session alone. The [history writer](../doge-v5/plugins/doge_shared/parallel_agent.py) synchronizes on the conversation ID. A single “most recent” rule cannot satisfy all three cases.
@@ -25,21 +25,21 @@ The exact board supports continuation. A rendered GIF supports inspection. A sen
 
 ## History at commit time
 
-In the [glider relay](../README.md#shared-state-in-practice-the-glider-relay), Lin asks for the first 76 generations. Rui supplies the board size and period in a separate question. Both requests can begin from the same saved history `H₀`. Rui’s answer can become visible to the group while Lin’s run still holds an earlier snapshot.
+In the [glider relay](../README.md#shared-state-in-practice-the-glider-relay), Alice asks for the first 76 generations. Bob supplies the board size and period in a separate question. Both requests can begin from the same saved history `H₀`. Bob’s answer can become visible to the group while Alice’s run still holds an earlier snapshot.
 
-The [merge function](../doge-v5/plugins/doge_shared/parallel_agent.py) compares three sequences: the snapshot at start, the latest stored history, and the history proposed by the completing runner. Here `A` and `B` denote complete turn tails, potentially including several entries.
+The [merge function](../doge-v5/plugins/doge_shared/history_merge.py) compares three sequences: the snapshot at start, the latest stored history, and the history proposed by the completing runner. Here `A` and `B` denote complete turn tails, potentially including several entries.
 
 | Writer | Snapshot | Latest | Proposed | Saved |
 | --- | --- | --- | --- | --- |
-| Rui | H₀ | H₀ | H₀ B | H₀ B |
-| Lin | H₀ | H₀ B | H₀ A | H₀ B A |
-| Lin repeats the write | H₀ | H₀ B A | H₀ A | H₀ B A |
+| Bob | H₀ | H₀ | H₀ B | H₀ B |
+| Alice | H₀ | H₀ B | H₀ A | H₀ B A |
+| Alice repeats the write | H₀ | H₀ B A | H₀ A | H₀ B A |
 
 The duplicate check compares the exact suffix. If context compression rewrites the starting prefix, the writer accepts the rewrite when the stored history is unchanged. With a competing write, it retains the latest history and appends the proposed entries after their longest common prefix, checking the suffix again. [Runtime tests](../doge-v5/tests/test_parallel_agent.py)
 
 ## State at handoff
 
-Mei needs two inputs. The number **88** comes from Rui’s answer. The starting grid comes from Lin’s simulation. The [session store](../doge-v5/plugins/doge_shared/life_state.py) preserves the square array, rule, boundary, label and generation. The [simulator](../doge-v5/plugins/doge_shared/visual_lab_fun.py) can therefore advance every generation even when the GIF samples only some frames.
+Carol needs two inputs. The number **88** comes from Bob’s answer. The starting grid comes from Alice’s simulation. The [session store](../doge-v5/plugins/doge_shared/life_state.py) preserves the square array, rule, boundary, label and generation. The [simulator](../doge-v5/plugins/doge_shared/visual_lab_fun.py) can therefore advance every generation even when the GIF samples only some frames.
 
 Repeat the relay with a `dead` boundary instead of `wrap`. The path to the corner stays the same, but the continuation changes when cells at the edge lose their neighbors across the seam.
 
