@@ -67,6 +67,50 @@ class DogePlayground(Star):
         if positional: raise FunLabError("life continue 参数过多")
         return steps,rule,boundary
 
+    async def _life_turn(self, session: str, tokens: list[str]) -> tuple[Path | None, str]:
+        """Read, evolve and publish one board while holding its session lock."""
+        action = tokens[0].lower() if tokens else ""
+        if action == "clear":
+            existed = self.life_store.clear(session)
+            return None, ("已清除当前群/会话的 Life 接续状态。" if existed else "当前群/会话本来就没有 Life 接续状态。")
+
+        offset = 0
+        if action in {"status", "continue"}:
+            state = self.life_store.load(session)
+            if state is None:
+                if action == "status":
+                    return None, "当前群/会话还没有保存的 Life 状态；先运行一次 /lab life ..."
+                raise FunLabError("当前群/会话没有可接续的 Life 状态；先运行一次 /lab life ...")
+            offset = state["generation"]
+            label = state["label"]
+            size = int(state["board"].shape[0])
+            if action == "status":
+                return None, (
+                    f"当前 Life 状态：generation={offset} · alive={int(state['board'].sum())} · size={size}"
+                    f" · rule={state['rule']} · boundary={state['boundary']} · seed={label}\n"
+                    "可用 /lab life continue [steps] [rule] [dead|wrap] 接着跑。"
+                )
+            steps, rule, boundary = self._life_continue_args(tokens[1:], state)
+            result = await asyncio.to_thread(
+                life_stateful, self.data_dir, label, steps, rule, boundary, size,
+                initial=state["board"], seed_label=label, generation_offset=offset,
+            )
+        else:
+            seed, steps, rule, boundary, size = _parse_life_cli(tokens)
+            result = await asyncio.to_thread(life_stateful, self.data_dir, seed, steps, rule, boundary, size)
+            label = result[1].split("初态 ", 1)[1].split("（", 1)[0] if "初态 " in result[1] else str(seed)
+
+        path, caption, board, rule_name, boundary_name = result
+        try:
+            self.life_store.save(
+                session, board, rule=rule_name, boundary=boundary_name, label=label,
+                generation=offset + max(1, min(int(steps), 5000)),
+            )
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+        return path, caption
+
     @staticmethod
     def _uid(event):
         try:
@@ -100,34 +144,15 @@ class DogePlayground(Star):
                 return
             tokens = payload.strip().split()
             if tokens and tokens[0].lower() in {"life", "conway"}:
-                rest=tokens[1:]; action=rest[0].lower() if rest else ""
-                if action == "status":
-                    state=self.life_store.load(event.unified_msg_origin)
-                    if state is None:
-                        yield text_result(event,"当前群/会话还没有保存的 Life 状态；先运行一次 /lab life ...",markdown=False)
-                    else:
-                        yield text_result(event,f"当前 Life 状态：generation={state['generation']} · alive={int(state['board'].sum())} · size={state['board'].shape[0]} · rule={state['rule']} · boundary={state['boundary']} · seed={state['label']}\n可用 /lab life continue [steps] [rule] [dead|wrap] 接着跑。",markdown=False)
-                    return
-                if action == "clear":
-                    existed=self.life_store.clear(event.unified_msg_origin)
-                    yield text_result(event,"已清除当前群/会话的 Life 接续状态。" if existed else "当前群/会话本来就没有 Life 接续状态。",markdown=False); return
-                if action == "continue":
-                    state=self.life_store.load(event.unified_msg_origin)
-                    if state is None: raise FunLabError("当前群/会话没有可接续的 Life 状态；先运行一次 /lab life ...")
-                    steps,rule,boundary=self._life_continue_args(rest[1:],state)
-                    path,caption,board,rule_name,boundary_name=await asyncio.to_thread(
-                        life_stateful,self.data_dir,state["label"],steps,rule,boundary,int(state["board"].shape[0]),
-                        initial=state["board"],seed_label=state["label"],generation_offset=state["generation"],
-                    )
-                    actual_steps=max(1,min(int(steps),5000))
-                    self.life_store.save(event.unified_msg_origin,board,rule=rule_name,boundary=boundary_name,label=state["label"],generation=state["generation"]+actual_steps)
-                    yield image_result(event,path,caption); return
-                seed,steps,rule,boundary,size=_parse_life_cli(rest)
-                path,caption,board,rule_name,boundary_name=await asyncio.to_thread(life_stateful,self.data_dir,seed,steps,rule,boundary,size)
-                actual_steps=max(1,min(int(steps),5000))
-                label=caption.split("初态 ",1)[1].split("（",1)[0] if "初态 " in caption else str(seed)
-                self.life_store.save(event.unified_msg_origin,board,rule=rule_name,boundary=boundary_name,label=label,generation=actual_steps)
-                yield image_result(event,path,caption); return
+                session = event.unified_msg_origin
+                async with self.life_store.session_lock(session):
+                    path, caption = await self._life_turn(session, tokens[1:])
+                # Release the board before the adapter uploads the result.
+                if path is None:
+                    yield text_result(event, caption, markdown=False)
+                else:
+                    yield image_result(event, path, caption)
+                return
             path, caption = await asyncio.to_thread(lab_render, self.data_dir, payload)
             yield image_result(event, path, caption)
         except (LabError, FunLabError, ValueError) as exc:

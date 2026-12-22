@@ -4,6 +4,7 @@ import hashlib
 import math
 import re
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -257,7 +258,8 @@ def life_stateful(
         d.text((22,panel+72),f"alive = {int(shots[t].sum())} · frame {idx}/{len(marks)}",fill=(75,75,82),font=_font(15))
         frames.append(canvas.convert("P",palette=Image.Palette.ADAPTIVE,colors=16))
     safe_rule=rule_name.replace('/','_')
-    path=_out(output_dir,f"life-{seed_label}-{total_generation}-{size}-{safe_rule}-{boundary_name}",suffix=".gif")
+    # Each reply owns its file until delivery, even for identical requests.
+    path=_out(output_dir,f"life-{seed_label}-{total_generation}-{size}-{safe_rule}-{boundary_name}-{uuid4().hex}",suffix=".gif")
     frames[0].save(path,save_all=True,append_images=frames[1:],format="GIF",duration=120,loop=0,disposal=2,optimize=True)
     caption=(
         f"Life-like CA GIF：初态 {seed_label}（本段起始 {initial_alive} cells），规则 {rule_name}，边界 {boundary_name}，"
