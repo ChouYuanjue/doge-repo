@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from pathlib import Path
+from weakref import WeakValueDictionary
 
 import numpy as np
 
@@ -11,6 +13,15 @@ class LifeSessionStore:
 
     def __init__(self, root: Path):
         self.root = Path(root)
+        self._locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
+
+    def session_lock(self, session_key: str) -> asyncio.Lock:
+        """Serialize board operations on the plugin loop, not unrelated chats."""
+        # The holder and waiting tasks keep the lock alive until the queue drains.
+        lock = self._locks.get(session_key)
+        if lock is None:
+            lock = self._locks[session_key] = asyncio.Lock()
+        return lock
 
     def path_for(self, session_key: str) -> Path:
         key = hashlib.sha256(str(session_key).encode("utf-8", "ignore")).hexdigest()[:24]

@@ -43,7 +43,9 @@ Mei needs two inputs. The number **88** comes from Rui’s answer. The starting 
 
 Repeat the relay with a `dead` boundary instead of `wrap`. The path to the corner stays the same, but the continuation changes when cells at the edge lose their neighbors across the seam.
 
-The conversation lock protects history writes. The Life plugin maintains a single current board per session. Two people advancing that board at once could read the same starting grid. A versioned board would let the second writer choose between continuing the newer grid and keeping a separate branch.
+The conversation lock protects history writes. Life has its own [per-session queue](../doge-v5/plugins/doge_playground/main.py): each operation reads the grid after the preceding change, and the plugin releases the lock before sending the reply. For example, two continuations of 40 and 48 steps from generation 76 reach generation 164 in either order when the rule and boundary stay fixed. Changing a rule between legs makes order matter. The [regression tests](../doge-v5/tests/test_life_handoff.py) check successive grids, clearing during a render and independent sessions.
+
+Run the [local relay](../doge-v5/examples/glider_relay.py) with `uv run --python 3.12 doge-v5/examples/glider_relay.py` from the repository root to inspect a fixed commit order and compare the final grid with its starting state.
 
 ## From one board to two sources
 
