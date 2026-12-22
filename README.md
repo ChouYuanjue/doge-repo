@@ -1,131 +1,147 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/doge-mark-dark.svg">
-    <img src="assets/doge-mark.svg" width="74" height="74" alt="Doge-SAGE">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
+    <img src="assets/wordmark.svg" width="362" alt="Doge-SAGE">
   </picture>
 </p>
-
-<h1 align="center">Doge-SAGE</h1>
 
 <p align="center"><strong>Stateful Agent Governance and Execution for Scientific Communities</strong></p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-53635e?style=flat-square" alt="GPL-3.0"></a>
-  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/Python-3.12-53635e?style=flat-square" alt="Python 3.12"></a>
-  <a href="doge-v5/RUNTIME.md"><img src="https://img.shields.io/badge/AstrBot-4.27.x-53635e?style=flat-square" alt="AstrBot 4.27.x"></a>
-  <a href="doge-v5/ARCHITECTURE.md"><img src="https://img.shields.io/badge/QQ-Official%20%7C%20OneBot-53635e?style=flat-square" alt="QQ Official and OneBot"></a>
+  <a href="docs/research.md"><strong>Research</strong></a> &nbsp;·&nbsp; <a href="https://www.runnelzhang.com/posters/doge-sage">Poster</a> &nbsp;·&nbsp; <a href="#system-architecture">Architecture</a> &nbsp;·&nbsp; <a href="doge-v5/HELP.md">Commands</a> &nbsp;·&nbsp; <a href="#quick-start">Self-host</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
-  <a href="#system-architecture">Architecture</a> · <a href="#quick-start">Deploy</a> · <a href="doge-v5/HELP.md">Commands</a> · <a href="docs/research.md">Research</a> · <a href="README.zh-CN.md">简体中文</a>
+  <a href="doge-v5/README.md"><img alt="Doge v5" src="https://img.shields.io/badge/Doge-v5-107461?style=flat-square&amp;labelColor=263a54"></a>
+  <a href="doge-v5/RUNTIME.md"><img alt="AstrBot 4.27.x" src="https://img.shields.io/badge/AstrBot-4.27.x-107461?style=flat-square&amp;labelColor=263a54"></a>
+  <a href="doge-v5/RUNTIME.md"><img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-107461?style=flat-square&amp;labelColor=263a54"></a>
+  <a href="doge-v5/ARCHITECTURE.md"><img alt="QQ Official | OneBot" src="https://img.shields.io/badge/QQ-Official%20%7C%20OneBot-107461?style=flat-square&amp;labelColor=263a54"></a>
+  <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-107461?style=flat-square&amp;labelColor=263a54"></a>
 </p>
 
-Doge-SAGE is a self-hosted, open-source agent for QQ groups. It runs scientific tools, retrieves sources, and hosts shared activities. On AstrBot 4.27, each message that wakes Doge starts an independent run in the same conversation; history writes are coordinated per conversation.
+**How does a group chat agent tell “mine” from “ours”?** When two people say “draw mine,” they mean different images. When one says “keep going,” they may mean the simulation someone else started.
+
+Doge-SAGE is a self-hosted **multi-user agent for QQ groups**. It runs overlapping requests independently, selects inputs by speaker or session, and merges completed turns into one conversation history.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
+  <img src="assets/architecture.svg" width="100%" alt="Two speakers request Fourier drawings. Each runner uses its own speaker’s image. Rui finishes first, and Lin appends to the updated history.">
+</picture>
+
+*Figure 1. Two speakers, one conversation.* Both speakers ask for a Fourier drawing of their own upload. Run B finishes first; run A adds its turn to the history that already contains B.
 
 ## System architecture
 
-The runtime connects message context, the group’s tool policy, and shared conversation history.
+Messages arrive in one stream, but the tasks they describe can belong to different people and finish out of order. Doge separates three decisions: which object a request acts on, which work can overlap, and when the result becomes part of the conversation.
 
-```mermaid
-flowchart TB
-    G["QQ Official / OneBot"] --> M["Messages in one group"]
-    subgraph Runtime["Doge-SAGE runtime"]
-      direction LR
-      C["Direct command"] --> T["Shared domain handlers"]
-      E["Agent event"] --> X["Event context"] --> A["Independent run"]
-      A <-->|"tool / result"| T
-      A --> D["New history tail"] --> K["Merge into latest history"]
-    end
-    M --> C
-    M --> E
-    subgraph Shared["State and capabilities"]
-      direction LR
-      H[("Shared conversation")]
-      R["Per-group capability policy"]
-    end
-    H --> X
-    K --> H
-    R --> T
-    T --> P["Presentation"]
-    A --> P
-    T --- W["Compute · retrieve · render · play"]
-```
+### Whose image does the agent use?
 
-**Execution.** Each event gets its own runner and stop callback, so model calls and tool work can overlap. When a run completes, Doge takes a short per-conversation lock, reloads the latest history, and merges its new material. [Read the runtime implementation](doge-v5/plugins/doge_shared/parallel_agent.py).
+Lin uploads a drawing. Rui posts another. Both send `/fourier image 64 160`. A lookup for the newest image in the room would give Rui’s drawing to both runs.
 
-**Capabilities.** Slash commands call the domain handlers directly. The agent can select and combine those same handlers within the group’s module policy. The [capability registry](doge-v5/plugins/doge_shared/resources/capability_registry.json) drives public help, alias resolution, and usage accounting.
+Doge’s [material resolver](doge-v5/plugins/doge_shared/materials.py) checks the current attachment first, then a quoted attachment, then recent material from **the same sender in the same session**. The default cache window is five minutes. Quoting another member’s image lets the sender deliberately switch subjects. The [Fourier renderer](doge-v5/plugins/doge_playground/fourier.py) then traces the chosen contours with rotating vectors.
 
-**State and presentation.** The optional [group-context adaptation](doge-v5/patches/astrbot_plugin_group_chat_plus/manifest.json) separates stable prompt material from turn-local context and distinguishes the decision to reply from the construction of that reply. A tool can produce a chart without posting it immediately: the agent can inspect event-local media and choose what to publish, while the direct command still offers the tool’s output. [Plugin architecture](doge-v5/PLUGIN_ARCHITECTURE.md) · [Result contracts](doge-v5/TRUTHFULNESS.md).
+### Which request finishes first?
 
-### Execution example: two requests, one conversation
-
-A group member starts a visualization; another asks a short question while the plot renders. The short run can finish first. The visualization then merges its result into the updated history.
+A conversation-wide queue makes a short request wait for a long render. Giving each run permission to replace the entire transcript risks losing the earlier reply. Doge lets the runs overlap and serializes the history writes for each conversation.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/shared-runs-dark.svg">
-  <img src="assets/shared-runs.svg" width="760" alt="A starts first; B starts later and finishes first; A writes back to history that already contains B.">
+  <img src="assets/shared-runs.svg" width="760" alt="A starts first. B starts later and commits first. A appends its turn to the history containing B.">
 </picture>
 
-Concurrent runs can begin from the same saved history. The lock covers history merges within the runtime process.
+**Read.** In [AstrBot’s native runner](doge-v5/ARCHITECTURE.md), each wake event has a starting history, a current message and its own stop callback. Lin and Rui can both read `H₀`. Even with the same starting history, each run receives a different image.
 
-## The group workbench
+**Execute.** Model calls and tool work can overlap. The optional [group context adapter](doge-v5/patches/astrbot_plugin_group_chat_plus/manifest.json) separates deciding when to speak from composing the answer. That lets the reply use the current speaker’s context while keeping the [persona](doge-v5/PERSONA.md) stable across turns.
 
-| Try | What the group gets |
-| --- | --- |
-| `/math solve x^2-5*x+6=0 --var x` | A direct symbolic calculation; an input and result that can be checked independently of a model’s explanation. |
-| `/lab ising 2.269 240` | A parameterized scientific visualization. Change the temperature and compare the resulting patterns. |
-| `/paper search <query>` | Literature results from the configured retrieval tools, with the records needed to follow up. |
-| `/lang tangut lookup <query>` | Dictionary-grounded lexical results. The language tools distinguish lookup from translation and rendering. |
-| `/lab life continue` | Another step in the group’s current cellular-automaton run, using the saved board instead of starting over. |
+**Commit.** The [history writer](doge-v5/plugins/doge_shared/parallel_agent.py) takes a short in-process lock for that conversation and reads the latest saved history. On a normal append it strips the starting prefix from the proposed transcript and adds only the new entries. If Rui commits first, Lin proposes `H₀ + A` but the writer saves `H₀ + B + A`. The [merge rules](docs/research.md#history-at-commit-time) also cover repeated tails and context compression.
 
-Use a command for direct output, or ask the agent to select tools and combine their results.
+### What survives a turn?
 
-### Three ways to use the workbench
+| State | Scope | What the next person can do |
+| --- | --- | --- |
+| [Recent uploads](doge-v5/plugins/doge_shared/materials.py) | Sender × session × media type | Refer to their own upload after another person posts theirs. |
+| [Conversation history](doge-v5/plugins/doge_shared/parallel_agent.py) | Conversation | Discuss the two drawings once both replies arrive. |
+| [Life board](doge-v5/plugins/doge_shared/life_state.py) | Platform session | Load the grid, generation, rule and boundary, then advance that exact configuration. |
+| [Media assets](doge-v5/plugins/doge_shared/agent_bridge.py) | Current event | See the GIF that Doge selects for the group. Its temporary tool handle expires with the event. |
+| [Module policy](doge-v5/plugins/doge_shared/module_control.py) | Group | Use the same enabled modules through chat and direct commands. |
 
-**From a question to evidence.** Find a paper, follow the record to its source, and share a diagram or a typeset result. [Academic tools](doge-v5/ACADEMIC.md) · [Typesetting tools](doge-v5/TYPESET.md).
+The distinction becomes visible when the speaker changes. Switching from Lin to Rui changes the default image. Switching speakers in a shared game preserves the board. The tool determines the scope of the lookup.
 
-**From an idea to a manipulable example.** In the [scientific playground](doge-v5/PLAYGROUND.md) the parameters are visible: change a boundary condition, a temperature, or a frequency and compare the response. Tools do the computation; the agent can help decide which comparison is worth looking at.
+### One implementation for chat and commands
 
-**From a reply to a shared activity.** Conway’s Life saves the group’s board so another member can continue it later.
+Doge v5 ships with **[29 default plugins](doge-v5/plugin_manifest.json)**. The [command guide](doge-v5/HELP.md) covers **281 commands** across eight categories, from academic search and computation to music and games.
+
+Use natural language to ask for a comparison. Use a slash command to share the exact inputs. Doge exposes frequent operations as dedicated tools. For other registered commands, `doge_capability` resolves a canonical command, checks the group’s module policy and invokes the plugin handler. The [registry](doge-v5/plugins/doge_shared/resources/capability_registry.json) also supplies help, aliases and usage accounting.
+
+The agent can collect images from several calls and choose which ones to post with `doge_present`. A direct command returns the plugin output. The [presentation layer](doge-v5/plugins/doge_shared/presentation.py) delivers it as Markdown and native uploads on QQ Official, or as messages, mentions and merged forwards on NapCat/OneBot.
+
+## Shared state in practice: the glider relay
+
+**Can two players bring a glider home?** In Conway’s Game of Life, a glider shifts one square diagonally every four generations. On a 41 × 41 board with wraparound edges, it takes 164 generations to make a full circuit.
+
+| Who | Ask Doge in the group | Direct command |
+| --- | --- | --- |
+| Lin | Run a glider for 76 generations on a 41 × 41 torus. Show the GIF. | `/lab life glider 76 B3/S23 wrap 41` |
+| Rui | It moves one cell every four generations. How many more after 76 to go all the way around a 41 × 41 board? | `/math simplify 4*41-76` |
+| Mei | Continue this group’s Life board for another 88 generations. | `/lab life continue 88` |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/relay-dark.svg">
+  <img src="assets/relay.svg" width="100%" alt="Lin and Rui start from one conversation. Rui’s calculation commits first. Lin’s turn merges into that history and the simulator saves board 76. Mei continues it for 88 steps.">
+</picture>
+
+For overlapping agent runs, mention Doge in the first two messages before either reply arrives. Each gives enough information to work independently. Wait for the board to be saved before sending Mei’s message. For a repeatable game, send the commands in the last column in order in a dedicated group session. Starting a new board replaces that session’s previous one.
+
+Send `/lab life status` after each leg and compare the GIFs. At generation **76**, the glider reaches the lower-right corner. At **164**, it returns to the center. Both boards have five live cells. Only the grid tells you whether the glider made it home.
+
+## In the group chat
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/plates-dark.png">
+  <img src="assets/plates.png" width="100%" alt="Nodal lines of a square plate, a Lorenz attractor and a golden-angle spiral rendered by Doge.">
+</picture>
+
+*Figure 2. Three studies from the [scientific playground](doge-v5/PLAYGROUND.md).* From left: `/lab chladni 7 3`, `/lab attractor lorenz` and `/lab phyllotaxis 137.507764 1000`. Change the last angle to 135° and a thousand seeds line up along just eight spokes.
+
+**From a name to a drawing.** Send `/fourier text 豆` to trace the first character of Doge’s Chinese name with rotating circles. Try `/fourier mode separate` to see the contours drawn independently.
+
+**Settle a prediction.** Run `/lab ising 1.5 240` and `/lab ising 3.5 240`. Ask the group which image came from the hotter lattice before sharing the inputs. Then try `/lab ising 2.269 240` and look at the sizes of the domains. [Scientific playground](doge-v5/PLAYGROUND.md)
+
+**Read together.** Start with `/paper search cellular automata`, choose a record, then ask Doge to explain one result using the source. Put a formula from the discussion into a card for the next reader. [Academic search](doge-v5/ACADEMIC.md) · [Typesetting](doge-v5/TYPESET.md)
+
+**Pick a soundtrack.** Search with `/music Clair de lune`, then choose a result with `/music play 1`.
+
+**Open a table.** Send `/game 24 new`. People can submit expressions with `/game 24 <expression>` and compare approaches before anyone calls `/game 24 reveal`. The group owner or an administrator can pause games with `/admin modules off games` and bring them back with `/admin modules on games`.
 
 ## Quick start
 
-Doge v5 targets **AstrBot 4.27.x** with **Python 3.12**. Start with a working [AstrBot deployment](https://docs.astrbot.app/) configured for QQ Official or NapCat/OneBot. Point `ASTRBOT_ROOT` to that installation:
+For self-hosting, use **Python 3.12** and a dedicated [AstrBot 4.27.x installation](https://docs.astrbot.app/). Start AstrBot once to initialize its configuration and database. Connect QQ Official or NapCat/OneBot and configure a tool-capable model for chat. Stop AstrBot before applying the profile.
+
+Clone the project, initialize its pinned dependencies and preview the default plugins:
 
 ```bash
 git clone https://github.com/ChouYuanjue/doge-repo.git
 cd doge-repo
-
+git submodule update --init --recursive
 ASTRBOT_ROOT=/path/to/AstrBot
 python3.12 doge-v5/tools/materialize_plugins.py \
   --dest "$ASTRBOT_ROOT/data/plugins" --profile default --dry-run
 ```
 
-<details>
-<summary>Install plugins, apply the runtime profile, and verify the first reply</summary>
-
-The dry run previews the plugins for the default profile. Install them and apply Doge's runtime profile:
+Install the [plugin dependencies](doge-v5/README.md) in AstrBot’s environment. The glider relay uses NumPy, Pillow and SymPy. The profile installer links the plugins to your checkout, installs the external adaptations and updates the persona, configuration and database. Keep the checkout in place.
 
 ```bash
-python3.12 doge-v5/tools/materialize_plugins.py \
-  --dest "$ASTRBOT_ROOT/data/plugins" --profile default --mode symlink --force
 python3.12 doge-v5/tools/install_runtime_profile.py --runtime "$ASTRBOT_ROOT"
 ```
 
-Reload AstrBot and send **`/help`** in the connected QQ group. A Doge help card (or its text fallback) is the first check. For provider setup, plugin dependencies, and platform details, see the [v5 deployment guide](doge-v5/README.md).
+Restart AstrBot, send `/help`, then `/help lab life`. Use `/help style text` for plain text. If a command is missing, check `/admin modules list` and the [plugin manifest](doge-v5/plugin_manifest.json). See [runtime setup](doge-v5/RUNTIME.md) and [third-party components](doge-v5/THIRD_PARTY.md) for platform details.
 
-</details>
+## Research questions
 
-## Research direction
+**What should a group agent remember so someone else can act on its work?** Life has one current board per session. Scientific figures raise a harder question: “Keep the slit geometry from the first plot, but use the wavelength from the second.” That request names two sources for one new result. The [research notes](docs/research.md) trace the difference between recalling a message, recovering an object and inheriting individual parameters.
 
-“Use the first plot’s geometry and the latest wavelength” can refer to outputs from two different turns. The [research notes](docs/research.md) separate resolving those references from scheduling independent runs, and compare chat history, flat result references, and structured provenance.
+Doge began in 2019 in Chinese mathematics groups. The [project archive](doge-v5/LEGACY.md) traces its evolution through CQP, Mirai and AstrBot. The current system lives in [Doge v5](doge-v5/README.md).
 
-[Runtime architecture](doge-v5/ARCHITECTURE.md) · [Result contracts](doge-v5/TRUTHFULNESS.md) · [Research poster](https://www.runnelzhang.com/posters/doge-sage) · [Archived vector redraw](assets/doge-sage-overview.svg)
+## Contributing
 
-## Explore the repository
-
-- [Contribute to Doge](CONTRIBUTING.md) · [Capability registry](doge-v5/plugins/doge_shared/resources/capability_registry.json) · [Plugin manifest](doge-v5/plugin_manifest.json)
-- [v5 runtime](doge-v5/RUNTIME.md) · [Architecture and platform adapters](doge-v5/ARCHITECTURE.md) · [Third-party components](doge-v5/THIRD_PARTY.md)
-- [Project history](doge-v5/LEGACY.md): earlier CQP, Mirai, and AstrBot generations remain in `doge-v2`–`doge-v4`.
-
-Doge is released under the [GPL-3.0 license](LICENSE).
+To add a capability, start with the [plugin design](doge-v5/PLUGIN_ARCHITECTURE.md) and [result contracts](doge-v5/TRUTHFULNESS.md). Register its inputs, define which state survives a turn, and include a command another group can reproduce. See [Contributing](CONTRIBUTING.md) and [GPL-3.0](LICENSE).
