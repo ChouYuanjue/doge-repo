@@ -25,7 +25,7 @@ Doge-SAGE（豆子）是可自托管的 **QQ 群聊智能体**。它让交错的
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture.zh-CN-dark.svg">
-  <img src="assets/architecture.zh-CN.svg" width="100%" alt="两位群友都要求重画自己的图。豆子分别选取两人的素材，并行绘制傅里叶轨迹。小瑞先完成，小林这一轮随后合入更新后的历史。">
+  <img src="assets/architecture.zh-CN.svg" width="100%" alt="两位群友都要求重画自己的图。豆子分别选取两人的素材，并行绘制傅里叶轨迹。Bob 先完成，Alice 这一轮随后合入更新后的历史。">
 </picture>
 
 *图 1　同一段对话里的两次绘图请求。* 两人说了相同的话，豆子却要选取不同的输入。B 先完成，A 随后把本轮记录追加到已经包含 B 的历史中。
@@ -36,7 +36,7 @@ Doge-SAGE（豆子）是可自托管的 **QQ 群聊智能体**。它让交错的
 
 ### 画的是谁的图？
 
-小林上传一张画，小瑞紧接着发了另一张。两人都发了 `/fourier image 64 160`。如果只找群里最新的图片，两次画出来的都会是小瑞的图。
+Alice 上传一张画，Bob 紧接着发了另一张。两人都发了 `/fourier image 64 160`。如果只找群里最新的图片，两次画出来的都会是 Bob 的图。
 
 豆子的[素材解析器](doge-v5/plugins/doge_shared/materials.py)先看当前消息的附件，再看明确引用的附件，最后才回到**同一会话**里找**同一位发言人**最近发过的素材。默认缓存窗口为五分钟。想改画别人的图，直接引用那张图片即可。选好素材后，[傅里叶绘图器](doge-v5/plugins/doge_playground/fourier.py)用一组旋转向量描出轮廓。
 
@@ -49,11 +49,11 @@ Doge-SAGE（豆子）是可自托管的 **QQ 群聊智能体**。它让交错的
   <img src="assets/shared-runs.zh-CN.svg" width="760" alt="A 先开始，B 后开始却先提交。A 写回时，将本轮记录追加到已经包含 B 的历史中。">
 </picture>
 
-**读取。** 在 [AstrBot 原生运行器](doge-v5/ARCHITECTURE.md)中，每次唤醒都有起始历史、当前消息和独立的停止回调。小林和小瑞可以同时读到 `H₀`。即便起始历史相同，交给两次工具调用的图片也各不相同。
+**读取。** 在 [AstrBot 原生运行器](doge-v5/ARCHITECTURE.md)中，每次唤醒都有起始历史、当前消息和独立的停止回调。Alice 和 Bob 可以同时读到 `H₀`。即便起始历史相同，交给两次工具调用的图片也各不相同。
 
 **执行。** 推理和工具调用可以交错进行。可选的[群聊上下文适配](doge-v5/patches/astrbot_plugin_group_chat_plus/manifest.json)把“什么时候接话”和“具体怎么回答”分开处理。豆子可以根据这次发言的人和内容组织回答，同时保留跨轮稳定的[人格设定](doge-v5/PERSONA.md)。
 
-**写回。** [历史写入逻辑](doge-v5/plugins/doge_shared/parallel_agent.py)在进程内按对话短暂加锁，重新读取最新历史。常规追加时，豆子去掉本轮开始时已有的前缀，只合入新增记录。假设小瑞先完成，小林那一轮原本要写的是 `H₀ + A`，实际保存的是 `H₀ + B + A`。[合并规则](docs/research.md#history-at-commit-time)还处理重复尾段和上下文压缩。
+**写回。** [历史写入逻辑](doge-v5/plugins/doge_shared/parallel_agent.py)在进程内按对话短暂加锁，重新读取最新历史。常规追加时，豆子去掉本轮开始时已有的前缀，只合入新增记录。假设 Bob 先完成，Alice 这一轮原本要写的是 `H₀ + A`，实际保存的是 `H₀ + B + A`。[合并规则](docs/research.md#history-at-commit-time)还处理重复尾段和上下文压缩。
 
 ### 一轮结束后，留下什么？
 
@@ -65,7 +65,7 @@ Doge-SAGE（豆子）是可自托管的 **QQ 群聊智能体**。它让交错的
 | [媒体素材](doge-v5/plugins/doge_shared/agent_bridge.py) | 当前事件 | 看到豆子挑出来的动图。工具内部的临时素材编号随事件结束而失效。 |
 | [模块配置](doge-v5/plugins/doge_shared/module_control.py) | 当前群 | 发指令或用自然语言时，使用同一批已开启的模块。 |
 
-换一位发言人，差别就显现出来了。小林换成小瑞，默认选取的图片会变；生命游戏换人接手，棋盘却要保留。由工具决定这次查找该用哪个范围。
+如果把发言人从 Alice 换成 Bob，默认选取的图片就会变。换人接手生命游戏，棋盘却要保持不变。每个工具根据自己的用途决定保留谁的状态。
 
 ### 自然语言和指令共用一套实现
 
@@ -81,13 +81,13 @@ Doge v5 默认启用 **[29 个插件](doge-v5/plugin_manifest.json)**。[指令�
 
 | 群友 | 在群里问豆子 | 直接发指令 |
 | --- | --- | --- |
-| 小林 | 在 41 × 41 的环形棋盘上跑 76 代滑翔机，发个动图。 | `/lab life glider 76 B3/S23 wrap 41` |
-| 小瑞 | 每 4 代走一格，棋盘边长 41，走完 76 代还差几代能绕完一圈？ | `/math simplify 4*41-76` |
-| 小梅 | 接着群里这盘生命游戏再跑 88 代。 | `/lab life continue 88` |
+| Alice | 在 41 × 41 的环形棋盘上跑 76 代滑翔机，发个动图。 | `/lab life glider 76 B3/S23 wrap 41` |
+| Bob | 每 4 代走一格，棋盘边长 41，走完 76 代还差几代能绕完一圈？ | `/math simplify 4*41-76` |
+| Carol | 接着群里这盘生命游戏再跑 88 代。 | `/lab life continue 88` |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/relay.zh-CN-dark.svg">
-  <img src="assets/relay.zh-CN.svg" width="100%" alt="小林和小瑞从同一段对话出发。小瑞的计算先写入历史，小林随后合入本轮记录。模拟器保存第 76 代棋盘，小梅再推进 88 代。">
+  <img src="assets/relay.zh-CN.svg" width="100%" alt="Alice 和 Bob 从同一段对话出发。Bob 的计算先写入历史，Alice 随后合入本轮记录。模拟器保存第 76 代棋盘，Carol 再推进 88 代。">
 </picture>
 
 想看并发，让前两位群友分别 @豆子，在第一条回复到来前把两个问题都发出去。两条消息各自给足了计算条件。第三位要等第一段棋盘保存好再接手。想直接玩一轮，用单独的群聊会话，按顺序发送右栏指令。开新局会替换当前会话的旧棋盘。

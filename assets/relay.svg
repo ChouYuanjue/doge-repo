@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 302" role="img" aria-labelledby="title desc">
   <title id="title">Independent runs, shared history and a resumable board</title>
-  <desc id="desc">From a common snapshot, the calculation commits before the simulation. Mei reads the result and resumes the saved board.</desc>
+  <desc id="desc">From a common snapshot, the calculation commits before the simulation. Carol reads the result and resumes the saved board.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#166c61"/></marker>
     <pattern id="grid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0H0V9" fill="none" stroke="#253349" stroke-opacity=".36"/></pattern>
@@ -25,14 +25,14 @@
       <circle cx="194" cy="84" r="6"/><circle cx="449" cy="84" r="6"/><circle cx="626" cy="84" r="6"/><circle cx="783" cy="84" r="6"/>
     </g>
     <g text-anchor="middle" font-weight="bold">
-      <text x="406" y="30">Lin · simulate 76 generations</text>
-      <text x="340" y="149">Rui · 4 × 41 − 76 = 88</text>
+      <text x="406" y="30">Alice · simulate 76 generations</text>
+      <text x="340" y="149">Bob · 4 × 41 − 76 = 88</text>
       <text x="194" y="112">H₀</text>
-      <text x="449" y="71">H₀ + Rui</text>
-      <text x="626" y="115">H₀ + Rui + Lin</text>
-      <text x="774" y="67">Mei</text>
-      <text x="325" y="218">Lin +76</text>
-      <text x="595" y="218">Mei +88</text>
+      <text x="449" y="71">H₀ + Bob</text>
+      <text x="626" y="115">H₀ + Bob + Alice</text>
+      <text x="774" y="67">Carol</text>
+      <text x="325" y="218">Alice +76</text>
+      <text x="595" y="218">Carol +88</text>
     </g>
     <g text-anchor="middle" fill="#166c61">
       <text x="533" y="73">Merge</text>
