@@ -17,7 +17,7 @@ GROUPS
              论文、知识检索，以及生化环材、天文和临床数据。
   compute     25  数学 / 计算机 / AI
              精确与符号数学、形式化入口，以及轻量 AI/CS 和远端代码执行。
-  create      77  排版 / 图形 / 工程
+  create      79  排版 / 图形 / 工程
              排版、结构图、工程系统，以及以图像/动画展示机制的科学实验。
   language    14  语言学
              西夏文、汉字历史音系、RRPL 与构造语言。
@@ -41,8 +41,8 @@ QUICK START
 
 SCALE
   顶层指令       37
-  正式叶子功能   282
-  正式调用形式   577  （含 295 个兼容别名）
+  正式叶子功能   284
+  正式调用形式   581  （含 297 个兼容别名）
   Legacy 叶子    81
 
 SYNTAX
@@ -147,7 +147,7 @@ EXAMPLES
   /quota detail
 
 ABOUT
-  查看免费模型已用及剩余；明细仅管理员。
+  查看当前会话模型与路由、本月/历史Token消耗、缓存和输入输出比例、免费额度预测及DeepSeek/OpenRouter官方余额；明细仅管理员。
 
 BACK
   /help
@@ -819,8 +819,7 @@ SUBCOMMANDS
     /lab lens [focal] [object_distance]
   well             量子无限深势阱
     /lab well [n]
-  diffraction      双缝/单缝衍射
-    /lab diffraction [slit_sep] [slit_width] [wavelength]
+  diffraction       3 功能  双缝衍射：按会话保存最近 20 张图的参数，返回图号与复现指令。
   replicator       复制子动力学/RPS
     /lab replicator [bias]
   life              4 功能  可配置且可接续的 Life-like cellular automaton 动态 GIF：自定义初态、任意合法 B/S 规则、dead/wrap 边界与 per-group/session 最终棋盘状态。
@@ -877,6 +876,28 @@ SUBCOMMANDS
 
 NEXT
   /help lab number ulam
+
+BACK
+  /help lab
+```
+
+#### `/help lab diffraction`
+
+```text
+COMMAND  /lab diffraction
+
+DIRECT
+  /lab diffraction [slit_sep] [slit_width] [wavelength]
+    双缝衍射：按会话保存最近 20 张图的参数，返回图号与复现指令。
+
+SUBCOMMANDS
+  list             按图号从新到旧列出当前会话最近 20 张衍射图的参数与来源。
+    /lab diffraction list
+  mix              组合两张衍射图：沿用第一张的缝距、缝宽和第二张的波长。
+    /lab diffraction mix <geometry_id> <wavelength_id>
+
+NEXT
+  /help lab diffraction list
 
 BACK
   /help lab

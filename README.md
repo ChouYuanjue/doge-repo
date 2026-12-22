@@ -69,7 +69,7 @@ The distinction becomes visible when the speaker changes. Switching from Alice t
 
 ### One implementation for chat and commands
 
-Doge v5 ships with **[29 default plugins](doge-v5/plugin_manifest.json)**. The [command guide](doge-v5/HELP.md) covers **281 commands** across eight categories, from academic search and computation to music and games.
+Doge v5 ships with **[29 default plugins](doge-v5/plugin_manifest.json)**. The [command guide](doge-v5/HELP.md) covers **283 commands** across eight categories, from academic search and computation to music and games.
 
 Use natural language to ask for a comparison. Use a slash command to share the exact inputs. Doge exposes frequent operations as dedicated tools. For other registered commands, `doge_capability` resolves a canonical command, checks the group’s module policy and invokes the plugin handler. The [registry](doge-v5/plugins/doge_shared/resources/capability_registry.json) also supplies help, aliases and usage accounting.
 
@@ -140,7 +140,22 @@ Restart AstrBot, send `/help`, then `/help lab life`. Use `/help style text` for
 
 ## Research questions
 
-**What should a group agent remember so someone else can act on its work?** Life has one current board per session. Scientific figures raise a harder question: “Keep the slit geometry from the first plot, but use the wavelength from the second.” That request names two sources for one new result. The [research notes](docs/research.md) trace the difference between recalling a message, recovering an object and inheriting individual parameters.
+**Can one figure inherit parameters from two people?** Alice plots a double-slit pattern. Bob changes the slits and the wavelength. Carol asks, “What would happen if we changed only the wavelength?”
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diffraction-dark.svg">
+  <img src="assets/diffraction.svg" width="100%" alt="Normalized intensity profiles. Carol keeps Alice’s slit geometry and uses Bob’s wavelength.">
+</picture>
+
+*Figure 3. Double-slit diffraction.* All three plots span −0.7 to 0.7 radians. Green marks the inherited parameters. Compare D1 with D3: increasing the wavelength moves the bright fringes farther apart near the center.
+
+| Speaker | Command | Result |
+| --- | --- | --- |
+| Alice | `/lab diffraction 4 1 0.5` | D1: separation 4, width 1 |
+| Bob | `/lab diffraction 6 2 0.7` | D2: wavelength 0.7 |
+| Carol | `/lab diffraction mix D1 D2` | D3: separation 4, width 1, wavelength 0.7 |
+
+Use `/lab diffraction list` for the actual IDs of the last 20 plots in this session. The new plot names both sources and includes a numerical command that works in another group. [How the parameters are traced](docs/research.md#from-one-board-to-two-sources)
 
 Doge began in 2019 in Chinese mathematics groups. The [project archive](doge-v5/LEGACY.md) traces its evolution through CQP, Mirai and AstrBot. The current system lives in [Doge v5](doge-v5/README.md).
 

@@ -69,7 +69,7 @@ Alice 上传一张画，Bob 紧接着发了另一张。两人都发了 `/fourier
 
 ### 自然语言和指令共用一套实现
 
-Doge v5 默认启用 **[29 个插件](doge-v5/plugin_manifest.json)**。[指令集](doge-v5/HELP.md)收录八类共 **281 条指令**，从文献检索、数学计算到点歌和游戏。
+Doge v5 默认启用 **[29 个插件](doge-v5/plugin_manifest.json)**。[指令集](doge-v5/HELP.md)收录八类共 **283 条指令**，从文献检索、数学计算到点歌和游戏。
 
 想比较几组结果，可以直接问豆子。想让群友复现某一次计算，就把带参数的指令发出来。豆子为常用操作提供专用工具，其他已注册指令可通过 `doge_capability` 解析成标准路径，检查群内模块开关，再交给对应插件处理。[能力注册表](doge-v5/plugins/doge_shared/resources/capability_registry.json)还给帮助文档、别名解析和使用统计提供数据。
 
@@ -140,7 +140,22 @@ python3.12 doge-v5/tools/install_runtime_profile.py --runtime "$ASTRBOT_ROOT"
 
 ## 研究问题
 
-**为了让下一个人接手，群聊智能体究竟要记住什么？** 生命游戏让每个会话保留一张当前棋盘。科学绘图又多了一层难度：“缝距和缝宽用第一张图的，波长换成第二张的。” 一次重绘就有两个输入来源。[研究笔记](docs/research.md)从这两个案例出发，讨论如何找回一条消息、恢复一个对象，以及追溯单个参数来自哪次操作。
+**一张新图，能从两位群友那里分别继承参数吗？** Alice 画出第一张双缝衍射图，Bob 又改了缝距、缝宽和波长。Carol 想知道：“如果只改波长，条纹会怎么变？”
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diffraction-dark.svg">
+  <img src="assets/diffraction.svg" width="100%" alt="三幅归一化光强曲线。Carol 的图沿用 Alice 的缝距和缝宽，波长取自 Bob。">
+</picture>
+
+*图 3　双缝衍射。* 三张图的角度范围相同（−0.7 至 0.7 弧度）。绿色标出继承的参数。对比 D1 和 D3，波长增加后，中央附近的亮纹间距变大了。
+
+| 群友 | 指令 | 结果 |
+| --- | --- | --- |
+| Alice | `/lab diffraction 4 1 0.5` | D1：缝距 4，缝宽 1 |
+| Bob | `/lab diffraction 6 2 0.7` | D2：波长 0.7 |
+| Carol | `/lab diffraction mix D1 D2` | D3：缝距 4，缝宽 1，波长 0.7 |
+
+用 `/lab diffraction list` 查看当前会话最近 20 张图的实际图号。新图会注明参数来源，并附上可在其他群复现的完整指令。[参数如何追溯](docs/research.md#from-one-board-to-two-sources)
 
 豆子从 2019 年起就活跃在中文数学社群。[项目历史](doge-v5/LEGACY.md)保留了 CQP、Mirai 和 AstrBot 几代实现，当前开发主线是 [Doge v5](doge-v5/README.md)。
 

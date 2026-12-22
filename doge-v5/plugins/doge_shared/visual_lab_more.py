@@ -4,6 +4,7 @@ import hashlib
 import itertools
 import math
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -211,13 +212,26 @@ def quantum_well(output_dir:Path, nlevel:int=1)->tuple[Path,str]:
     return p,f"无限深方势阱第 n={nlevel} 个本征态有 {nlevel-1} 个内部节点，能量按 n² 增长。"
 
 
+def diffraction_profile(separation: float, width: float, wavelength: float) -> np.ndarray:
+    """Normalized double-slit intensity sampled at 1600 angles from -0.7 to 0.7 rad."""
+    if not all(math.isfinite(v) and v > 0 for v in (separation, width, wavelength)):
+        raise MoreLabError("缝距、缝宽、波长必须为有限正数")
+    theta = np.linspace(-0.7, 0.7, 1600)
+    with np.errstate(over="ignore", invalid="ignore"):
+        beta = np.pi * width * np.sin(theta) / wavelength
+        alpha = np.pi * separation * np.sin(theta) / wavelength
+        intensity = np.sinc(beta / np.pi) ** 2 * np.cos(alpha) ** 2
+    if not np.isfinite(intensity).all():
+        raise MoreLabError("衍射参数超出计算范围")
+    return intensity / max(intensity.max(), 1e-12)
+
+
 def diffraction(output_dir:Path, separation:float=4., width:float=1., wavelength:float=.5)->tuple[Path,str]:
     dsep=float(separation); a=float(width); lam=float(wavelength)
-    if min(dsep,a,lam)<=0: raise MoreLabError("缝距、缝宽、波长必须为正")
-    th=np.linspace(-.7,.7,1600); beta=np.pi*a*np.sin(th)/lam; alpha=np.pi*dsep*np.sin(th)/lam; env=np.sinc(beta/np.pi)**2; I=env*np.cos(alpha)**2; I/=max(I.max(),1e-12)
+    I = diffraction_profile(dsep, a, lam)
     img=Image.new("RGB",(1000,700),(250,250,247)); dr=ImageDraw.Draw(img); _title(img,f"Double-slit Fraunhofer diffraction · d={dsep:g}, a={a:g}, λ={lam:g}")
     pts=[(60+i/(len(I)-1)*900,620-v*500) for i,v in enumerate(I)]; dr.line(pts,fill=(40,95,180),width=3); dr.line((60,620,960,620),fill=(60,60,65),width=2)
-    p=_out(output_dir,f"diffraction-{dsep:g}-{a:g}-{lam:g}"); img.save(p)
+    p=_out(output_dir,f"diffraction-{uuid4().hex}"); img.save(p)
     return p,"双缝远场图样 = 单缝衍射包络 × 双缝干涉条纹；改缝距与缝宽可以分别控制细条纹和大包络。"
 
 
@@ -232,6 +246,8 @@ def replicator(output_dir:Path, bias:float=0.0)->tuple[Path,str]:
 
 
 def help_text()->str:
+    from .visual_lab_fun import help_text as more_help
+
     return (
       "  /lab moire [angle_deg] [spacing_px]\n"
       "  /lab orbital [{1s|2px|2py|3dxy|3dz2}]\n"
@@ -244,8 +260,10 @@ def help_text()->str:
       "  /lab lens [focal] [object_distance]\n"
       "  /lab well [n]\n"
       "  /lab diffraction [slit_sep] [slit_width] [wavelength]\n"
+      "  /lab diffraction list\n"
+      "  /lab diffraction mix <geometry_id> <wavelength_id>\n"
       "  /lab replicator [bias]\n"
-      + __import__("doge_v5.visual_lab_fun", fromlist=["help_text"]).help_text()
+      + more_help()
     )
 
 

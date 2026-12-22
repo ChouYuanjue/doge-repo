@@ -49,15 +49,19 @@ Run the [local relay](../doge-v5/examples/glider_relay.py) with `uv run --python
 
 ## From one board to two sources
 
-The [diffraction tool](../doge-v5/plugins/doge_shared/visual_lab_more.py) exposes three parameters. Try these first two commands, then ask: “Use the geometry from the first plot, but keep the wavelength we just switched to.”
+“Use the geometry from Alice’s plot, but keep Bob’s wavelength.” A reply anchor can point to one message. The [diffraction handler](../doge-v5/plugins/doge_shared/diffraction_records.py) accepts two explicit references, one for each set of parameters. In a fresh session:
 
 | Plot | Command | Parameter sources |
 | --- | --- | --- |
-| First | `/lab diffraction 4 1 0.5` | Separation 4, width 1, wavelength 0.5 |
-| Second | `/lab diffraction 6 2 0.7` | Separation 6, width 2, wavelength 0.7 |
-| Requested | `/lab diffraction 4 1 0.7` | Separation and width from the first; wavelength from the second |
+| D1 · Alice | `/lab diffraction 4 1 0.5` | Separation 4, width 1, wavelength 0.5 |
+| D2 · Bob | `/lab diffraction 6 2 0.7` | Separation 6, width 2, wavelength 0.7 |
+| D3 · Carol | `/lab diffraction mix D1 D2` | Separation and width from D1; wavelength from D2 |
 
-Replying to the second plot locates one message. Reconstructing the requested figure requires a source for each argument. A useful result record would carry the operation, arguments, producing turn and references to parent results. A reader could then inspect why each value was chosen and replay the command directly.
+Reverse the references with `/lab diffraction mix D2 D1`. You get `(6, 2, 0.5)` instead of `(4, 1, 0.7)`. This makes a swapped source visible even when the agent chooses the right operation. The [test suite](../doge-v5/tests/test_diffraction_records.py) compares the mixed image against a fresh render with the resolved values.
+
+Doge assigns plot IDs in save order. `/lab diffraction list` shows the last 20 saved parameter records in the current session. The [renderer](../doge-v5/plugins/doge_shared/visual_lab_more.py) can recreate a plot from the three numbers alone. Each mixed record stores those values and the two immediate parent IDs, so it can be reused after the parent records expire. The numeric command travels across groups; the IDs stay local.
+
+A further question is how to infer these references from ordinary language. If two people use the same phrase “the first plot” after out-of-order replies, do they mean the first request or the first visible result?
 
 ## Implementation map
 

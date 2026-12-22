@@ -9,6 +9,7 @@ from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.star import Context, Star, StarTools, register
 
+from data.plugins.doge_shared.diffraction_records import DiffractionRecords
 from data.plugins.doge_shared.help_service import format_cli_error
 from data.plugins.doge_shared.materials import MATERIALS, wait_for_materials
 from data.plugins.doge_shared.life_state import LifeSessionStore
@@ -27,6 +28,7 @@ class DogePlayground(Star):
         self.data_dir = Path(StarTools.get_data_dir('doge_playground'))
         self.mode_path = self.data_dir / 'fourier-modes.json'
         self.modes = self._load_modes()
+        self.diffraction_records = DiffractionRecords(self.data_dir)
         self.life_store = LifeSessionStore(self.data_dir / 'life_states')
 
     def _load_modes(self):
@@ -143,18 +145,21 @@ class DogePlayground(Star):
                 yield text_result(event, lab_help_text(), markdown=False)
                 return
             tokens = payload.strip().split()
-            if tokens and tokens[0].lower() in {"life", "conway"}:
+            subject = tokens[0].lower()
+            if subject in {"life", "conway"}:
                 session = event.unified_msg_origin
                 async with self.life_store.session_lock(session):
                     path, caption = await self._life_turn(session, tokens[1:])
-                # Release the board before the adapter uploads the result.
-                if path is None:
-                    yield text_result(event, caption, markdown=False)
-                else:
-                    yield image_result(event, path, caption)
-                return
-            path, caption = await asyncio.to_thread(lab_render, self.data_dir, payload)
-            yield image_result(event, path, caption)
+            elif subject in {"diffraction", "slit"}:
+                path, caption = await asyncio.to_thread(
+                    self.diffraction_records.run, event.unified_msg_origin, tokens[1:]
+                )
+            else:
+                path, caption = await asyncio.to_thread(lab_render, self.data_dir, payload)
+            if path is None:
+                yield text_result(event, caption, markdown=False)
+            else:
+                yield image_result(event, path, caption)
         except (LabError, FunLabError, ValueError) as exc:
             yield text_result(event, format_cli_error('lab', exc), markdown=False)
         except Exception as exc:
