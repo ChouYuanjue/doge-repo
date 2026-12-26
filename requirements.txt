@@ -7,7 +7,7 @@ aiosignal==1.4.0
 aiosqlite==0.21.0
 annotated-types==0.7.0
 anthropic==0.65.0
-anyio==4.10.0
+anyio==4.14.2
 APScheduler==3.11.0
 -e git+https://gitclone.com/github.com/AstrBotDevs/AstrBot@2c4fd00b16ed42c081372889517979ed3a6b1975#egg=AstrBot
 asttokens==3.0.0
